@@ -17,12 +17,14 @@ require ROOT_PATH . '/app/bootstrap.php';
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
 use App\Controllers\FoodController;
+use App\Controllers\MenuController;
 use App\Controllers\PageController;
 use App\Controllers\ProfileController;
 use App\Core\Router;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\OnboardingMiddleware;
+
 $router = new Router();
 $pages = new PageController();
 $auth = new AuthController();
@@ -30,6 +32,7 @@ $dashboard = new DashboardController();
 
 $profile = new ProfileController();
 $foods = new FoodController();
+$dayMenu = new MenuController();
 
 $router->get('/', [$pages, 'home']);
 $router->get('/diary', OnboardingMiddleware::wrap([$pages, 'diary']));
@@ -53,5 +56,8 @@ $router->get('/admin/foods', AdminMiddleware::wrap([$foods, 'index']));
 $router->get('/admin/foods/new', AdminMiddleware::wrap([$foods, 'create']));
 $router->get('/admin/foods/edit', AdminMiddleware::wrap([$foods, 'edit']));
 $router->post('/admin/foods/save', AdminMiddleware::wrap([$foods, 'save']));
+$router->get('/admin/menu', AdminMiddleware::wrap([$dayMenu, 'edit']));
+$router->post('/admin/menu/save', AdminMiddleware::wrap([$dayMenu, 'save']));
+$router->post('/admin/menu/copy', AdminMiddleware::wrap([$dayMenu, 'copy']));
 
 $router->dispatch();

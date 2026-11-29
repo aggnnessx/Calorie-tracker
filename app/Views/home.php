@@ -6,7 +6,7 @@ declare(strict_types=1);
     <div class="hero__copy">
         <p class="eyebrow">Campus cafeteria</p>
         <h1 class="page-title">Plan today’s meals</h1>
-        <p class="lead">Pick dishes from the free UCA menu and stay inside your calorie and protein target. No prices — just what is on the line today.</p>
+        <p class="lead">Pick dishes from the published cafeteria line. Each card shows that day’s price plus the calories and macros.</p>
         <div class="hero__actions">
             <a class="btn btn--primary" href="#today-menu">See today’s menu</a>
             <a class="btn btn--ghost" href="#log-meal">Log what you ate</a>
@@ -108,69 +108,44 @@ declare(strict_types=1);
 </div>
 
 <section class="stack" id="today-menu" aria-labelledby="menu-heading">
+    <?php
+    $menuDate = (string) ($menuDate ?? date('Y-m-d'));
+    $categoryId = (int) ($categoryId ?? 0);
+    $hideUnsafe = (bool) ($hideUnsafe ?? false);
+    $menu = $menu ?? ['published' => false, 'items' => []];
+    $categories = $categories ?? [];
+    $signedIn = (bool) ($signedIn ?? false);
+    $items = $menu['items'] ?? [];
+    $emptyMessage = empty($menu['published'])
+        ? 'The cafeteria has not published a menu for this date.'
+        : 'No dishes match that filter.';
+    ?>
     <div>
         <p class="eyebrow">On the line</p>
         <h2 id="menu-heading">Today’s menu</h2>
-        <p class="lead">Published dishes for today. Portions match the cafeteria serving.</p>
+        <p class="lead">Published dishes for the date you pick. Portions match the cafeteria serving.</p>
     </div>
-    <div class="food-grid">
-        <article class="food-card food-card--wide">
-            <div>
-                <h3 class="food-card__name">Lagman</h3>
-                <p class="food-card__portion">1 bowl · 350 g</p>
-            </div>
-            <div class="food-card__pills">
-                <span class="pill">520 kcal</span>
-                <span class="pill pill--green">32 g protein</span>
-                <span class="pill pill--muted">58 g carbs</span>
-                <span class="pill pill--muted">18 g fat</span>
-            </div>
-            <div class="food-card__actions">
-                <span class="card__text">Main</span>
-                <button class="btn btn--primary btn--small" type="button">Add</button>
-            </div>
-        </article>
-        <article class="food-card">
-            <div>
-                <h3 class="food-card__name">Plov</h3>
-                <p class="food-card__portion">1 plate · 300 g</p>
-            </div>
-            <div class="food-card__pills">
-                <span class="pill">560 kcal</span>
-                <span class="pill pill--green">22 g protein</span>
-            </div>
-            <div class="food-card__actions">
-                <span class="card__text">Main</span>
-                <button class="btn btn--primary btn--small" type="button">Add</button>
-            </div>
-        </article>
-        <article class="food-card">
-            <div>
-                <h3 class="food-card__name">Cabbage salad</h3>
-                <p class="food-card__portion">1 bowl · 120 g</p>
-            </div>
-            <div class="food-card__pills">
-                <span class="pill">80 kcal</span>
-                <span class="pill pill--green">2 g protein</span>
-            </div>
-            <div class="food-card__actions">
-                <span class="card__text">Side</span>
-                <button class="btn btn--primary btn--small" type="button">Add</button>
-            </div>
-        </article>
-        <article class="food-card">
-            <div>
-                <h3 class="food-card__name">Apple</h3>
-                <p class="food-card__portion">1 piece · 150 g</p>
-            </div>
-            <div class="food-card__pills">
-                <span class="pill">70 kcal</span>
-                <span class="pill pill--muted">16 g carbs</span>
-            </div>
-            <div class="food-card__actions">
-                <span class="card__text">Fruit</span>
-                <button class="btn btn--primary btn--small" type="button">Add</button>
-            </div>
-        </article>
-    </div>
+    <form class="menu-filters" action="<?= e(url('/')) ?>" method="get">
+        <div class="form__field">
+            <label class="form__label" for="menu-day">Date</label>
+            <input class="form__input" id="menu-day" name="date" type="date" value="<?= e($menuDate) ?>">
+        </div>
+        <div class="form__field">
+            <label class="form__label" for="menu-category">Category</label>
+            <select class="form__select" id="menu-category" name="category">
+                <option value="">All</option>
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= e((string) $category['id']) ?>"<?= $categoryId === (int) $category['id'] ? ' selected' : '' ?>><?= e($category['name']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <?php if ($signedIn): ?>
+            <label class="choice">
+                <input type="checkbox" name="hide" value="1"<?= $hideUnsafe ? ' checked' : '' ?>>
+                Hide foods with my allergens
+            </label>
+        <?php endif; ?>
+        <button class="btn btn--primary" type="submit">Show menu</button>
+    </form>
+    <?php require __DIR__ . '/partials/menu-cards.php'; ?>
 </section>
