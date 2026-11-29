@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $items = $items ?? [];
+$menuDate = (string) ($menuDate ?? date('Y-m-d'));
 
 $money = static function (mixed $price): string {
     $formatted = number_format((float) $price, 2, '.', '');
@@ -21,7 +22,7 @@ $money = static function (mixed $price): string {
     <?php foreach ($items as $index => $item): ?>
         <article class="food-card<?= $index === 0 ? ' food-card--wide' : '' ?>">
             <div>
-                <h3 class="food-card__name"><?= e((string) $item['name']) ?></h3>
+                <h3 class="food-card__name"><a href="<?= e(url('/food?id=' . (int) $item['id'] . '&date=' . $menuDate)) ?>"><?= e((string) $item['name']) ?></a></h3>
                 <p class="food-card__portion">
                     <?= e((string) $item['portion_label']) ?>
                     <?php if ($item['portion_grams'] !== null && $item['portion_grams'] !== ''): ?>

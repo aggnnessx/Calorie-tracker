@@ -11,7 +11,7 @@ $hasGoal = is_array($goal);
     <div class="hero__copy">
         <p class="eyebrow">Your day</p>
         <h1 class="page-title">Hello, <?= e($name) ?></h1>
-        <p class="lead">Signed in. Use today’s cafeteria line to fill the remaining calories and protein — the kitchen does not charge students.</p>
+        <p class="lead">Signed in. Use today’s cafeteria line to fill the remaining calories and protein. Each dish shows that day’s price.</p>
         <div class="hero__actions">
             <?php if ($hasGoal): ?>
                 <a class="btn btn--primary" href="<?= e(url('/profile')) ?>">Edit your plan</a>

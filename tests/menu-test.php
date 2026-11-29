@@ -111,6 +111,13 @@ assert_true($copiedNames === ['Kefir', 'Plov'], 'copy keeps both dishes');
 $refused = $service->save('2099-04-01', [], true);
 assert_true(!$refused['ok'] && isset($refused['errors']['foods']), 'publish needs at least one food');
 
+$menus = new MenuRepository($pdo);
+$plov = $menus->food((int) $byName['Plov']['id']);
+assert_true(is_array($plov) && $plov['name'] === 'Plov' && (int) $plov['calories'] === 540, 'food details load plov');
+$dayPrice = $menus->publishedFood('2099-04-02', (int) $byName['Plov']['id']);
+assert_true(is_array($dayPrice) && (float) $dayPrice['price'] === 99.0, 'published day price is readable');
+assert_true($menus->publishedFood('2099-04-03', (int) $byName['Plov']['id']) === null, 'draft day has no public price');
+
 $html = View::make('partials/menu-cards.php', [
     'items' => $shown['items'],
     'emptyMessage' => '',

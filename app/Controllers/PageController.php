@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\View;
+use App\Repositories\GoalRepository;
 use App\Repositories\MenuRepository;
+use App\Repositories\ProfileRepository;
 use App\Services\AuthService;
 use App\Services\MenuService;
 
@@ -28,6 +30,11 @@ final class PageController
             $hideUnsafe && $user !== null
         );
 
+        $goal = null;
+        if ($user !== null) {
+            $goal = GoalRepository::make()->latest((int) $user['id']);
+        }
+
         View::render('home.php', [
             'title' => 'Menu',
             'currentNav' => 'menu',
@@ -37,6 +44,48 @@ final class PageController
             'menu' => $menu,
             'categories' => MenuRepository::make()->categories(),
             'signedIn' => $user !== null,
+            'goal' => $goal,
+        ]);
+    }
+
+    public function food(): void
+    {
+        if (AuthService::needsOnboarding()) {
+            redirect('/onboarding');
+        }
+
+        $id = (int) ($_GET['id'] ?? 0);
+        $date = MenuService::normalizeDate((string) ($_GET['date'] ?? '')) ?? date('Y-m-d');
+        $menus = MenuRepository::make();
+        $food = $menus->food($id);
+        if ($food === null) {
+            http_response_code(404);
+            View::render('placeholder.php', [
+                'title' => 'Food not found',
+                'currentNav' => 'menu',
+                'heading' => 'Food not found',
+                'message' => 'That dish is not in the catalog.',
+            ]);
+            return;
+        }
+
+        $user = AuthService::user();
+        $userAllergens = $user === null ? [] : ProfileRepository::make()->allergenIds((int) $user['id']);
+        $warning = [];
+        foreach ($food['allergens'] as $allergen) {
+            if (in_array($allergen['id'], $userAllergens, true)) {
+                $warning[] = $allergen['name'];
+            }
+        }
+        $published = $menus->publishedFood($date, $id);
+
+        View::render('food.php', [
+            'title' => (string) $food['name'],
+            'currentNav' => 'menu',
+            'food' => $food,
+            'menuDate' => $date,
+            'dayPrice' => $published['price'] ?? null,
+            'warning' => $warning,
         ]);
     }
 
@@ -52,21 +101,23 @@ final class PageController
 
     public function goals(): void
     {
-        View::render('placeholder.php', [
+        $user = AuthService::user();
+        $goal = $user === null ? null : GoalRepository::make()->latest((int) $user['id']);
+        View::render('goals.php', [
             'title' => 'Goals',
             'currentNav' => 'goals',
-            'heading' => 'Nutrition goals',
-            'message' => 'Calorie and macro targets calculated from the student profile will show here.',
+            'goal' => $goal,
         ]);
     }
 
     public function weight(): void
     {
-        View::render('placeholder.php', [
+        $user = AuthService::user();
+        $weight = $user === null ? null : ProfileRepository::make()->latestWeight((int) $user['id']);
+        View::render('weight.php', [
             'title' => 'Weight',
             'currentNav' => 'weight',
-            'heading' => 'Weight log',
-            'message' => 'One weigh-in per day will be recorded here.',
+            'weight' => $weight,
         ]);
     }
 
