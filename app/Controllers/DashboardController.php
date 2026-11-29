@@ -7,18 +7,24 @@ namespace App\Controllers;
 use App\Core\View;
 use App\Repositories\GoalRepository;
 use App\Services\AuthService;
+use App\Services\DiaryService;
 
 final class DashboardController
 {
     public function show(): void
     {
         $user = AuthService::user();
-        $goal = $user === null ? null : GoalRepository::make()->latest((int) $user['id']);
+        $userId = $user === null ? 0 : (int) $user['id'];
+        $goal = $user === null ? null : GoalRepository::make()->latest($userId);
+        $eaten = $user === null
+            ? ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0, 'price_paid' => 0.0]
+            : DiaryService::make()->totals($userId, date('Y-m-d'));
         View::render('dashboard.php', [
             'title' => 'Dashboard',
             'currentNav' => 'dashboard',
             'user' => $user,
             'goal' => $goal,
+            'eaten' => $eaten,
         ]);
     }
 

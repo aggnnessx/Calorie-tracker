@@ -3,13 +3,27 @@
 declare(strict_types=1);
 
 $goal = is_array($goal ?? null) ? $goal : null;
+$eaten = is_array($eaten ?? null) ? $eaten : ['calories' => 0, 'protein_g' => 0, 'carbs_g' => 0, 'fat_g' => 0];
 $targets = [
-    'Energy' => $goal === null ? null : (int) $goal['calories'],
-    'Protein' => $goal === null ? null : (int) $goal['protein_g'],
-    'Carbs' => $goal === null ? null : (int) $goal['carbs_g'],
-    'Fat' => $goal === null ? null : (int) $goal['fat_g'],
+    'Energy' => $goal === null ? null : (float) $goal['calories'],
+    'Protein' => $goal === null ? null : (float) $goal['protein_g'],
+    'Carbs' => $goal === null ? null : (float) $goal['carbs_g'],
+    'Fat' => $goal === null ? null : (float) $goal['fat_g'],
+];
+$eatenByLabel = [
+    'Energy' => (float) $eaten['calories'],
+    'Protein' => (float) $eaten['protein_g'],
+    'Carbs' => (float) $eaten['carbs_g'],
+    'Fat' => (float) $eaten['fat_g'],
 ];
 $units = ['Energy' => 'kcal', 'Protein' => 'g', 'Carbs' => 'g', 'Fat' => 'g'];
+$amount = static function (float $value): string {
+    $formatted = number_format($value, 1, '.', '');
+
+    return rtrim(rtrim($formatted, '0'), '.');
+};
+$kcalLeft = $goal === null ? null : max(0, (float) $goal['calories'] - (float) $eaten['calories']);
+$proteinLeft = $goal === null ? null : max(0, (float) $goal['protein_g'] - (float) $eaten['protein_g']);
 ?>
 <section class="hero">
     <div class="hero__copy">
@@ -27,8 +41,8 @@ $units = ['Energy' => 'kcal', 'Protein' => 'g', 'Carbs' => 'g', 'Fat' => 'g'];
             <span class="macro__value">—</span>
             <p class="macro__meta">Finish your plan to see a target.</p>
         <?php else: ?>
-            <span class="macro__value"><?= e(number_format((int) $goal['calories'])) ?> kcal</span>
-            <p class="macro__meta"><?= e((string) $goal['protein_g']) ?> g protein left · nothing logged yet</p>
+            <span class="macro__value"><?= e($amount($kcalLeft)) ?> kcal</span>
+            <p class="macro__meta"><?= e($amount($proteinLeft)) ?> g protein left<?php if ((float) $eaten['calories'] === 0.0): ?> · nothing logged yet<?php endif; ?></p>
         <?php endif; ?>
     </aside>
 </section>
@@ -37,16 +51,21 @@ $units = ['Energy' => 'kcal', 'Protein' => 'g', 'Carbs' => 'g', 'Fat' => 'g'];
     <h2 id="summary-heading" class="card__title">Eaten / goal / remaining</h2>
     <div class="macros">
         <?php foreach ($targets as $label => $target): ?>
+            <?php
+            $had = $eatenByLabel[$label];
+            $left = $target === null ? null : max(0, $target - $had);
+            $width = $target === null || $target <= 0 ? 0 : (int) min(100, round($had / $target * 100));
+            ?>
             <article class="macro">
                 <span class="macro__label"><?= e($label) ?></span>
-                <span class="macro__value"><?= $target === null ? '—' : '0' . ($units[$label] === 'g' ? ' g' : '') ?></span>
-                <div class="macro__bar" role="progressbar" aria-valuemin="0" aria-valuemax="<?= e((string) ($target ?? 0)) ?>" aria-valuenow="0" aria-label="<?= e($label) ?> eaten">
-                    <span class="macro__fill" style="width: 0%"></span>
+                <span class="macro__value"><?= $target === null ? '—' : e($amount($had)) . ($units[$label] === 'g' ? ' g' : '') ?></span>
+                <div class="macro__bar" role="progressbar" aria-valuemin="0" aria-valuemax="<?= e((string) ($target ?? 0)) ?>" aria-valuenow="<?= e($amount($had)) ?>" aria-label="<?= e($label) ?> eaten">
+                    <span class="macro__fill" style="width: <?= e((string) $width) ?>%"></span>
                 </div>
                 <?php if ($target === null): ?>
                     <p class="macro__meta">No target yet</p>
                 <?php else: ?>
-                    <p class="macro__meta">0 / <?= e(number_format($target)) ?> <?= e($units[$label]) ?> · <?= e(number_format($target)) ?> left</p>
+                    <p class="macro__meta"><?= e($amount($had)) ?> / <?= e($amount($target)) ?> <?= e($units[$label]) ?> · <?= e($amount($left)) ?> left</p>
                 <?php endif; ?>
             </article>
         <?php endforeach; ?>
@@ -56,8 +75,8 @@ $units = ['Energy' => 'kcal', 'Protein' => 'g', 'Carbs' => 'g', 'Fat' => 'g'];
 <div class="grid-2">
     <section class="card card--feature" id="log-meal">
         <h2 class="card__title">Log a meal</h2>
-        <p class="card__text">Meal logging is the next milestone. Open a dish for its price and nutrition, then come back here when saving meals is switched on.</p>
-        <a class="btn btn--primary" href="#today-menu">Browse the menu</a>
+        <p class="card__text">Add a published dish to breakfast, lunch, dinner, or a snack. The diary keeps that moment’s calories, macros, and price, and the totals above follow the portions you save.</p>
+        <a class="btn btn--primary" href="<?= e(url('/diary')) ?>">Open the diary</a>
     </section>
 
     <section class="combo combo--fit" aria-labelledby="combo-heading">

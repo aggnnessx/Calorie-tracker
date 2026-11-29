@@ -16,6 +16,7 @@ require ROOT_PATH . '/app/bootstrap.php';
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
+use App\Controllers\DiaryController;
 use App\Controllers\FoodController;
 use App\Controllers\MenuController;
 use App\Controllers\PageController;
@@ -33,10 +34,14 @@ $dashboard = new DashboardController();
 $profile = new ProfileController();
 $foods = new FoodController();
 $dayMenu = new MenuController();
+$diary = new DiaryController();
 
 $router->get('/', [$pages, 'home']);
 $router->get('/food', [$pages, 'food']);
-$router->get('/diary', OnboardingMiddleware::wrap([$pages, 'diary']));
+$router->get('/diary', OnboardingMiddleware::wrap([$diary, 'show']));
+$router->post('/diary/add', OnboardingMiddleware::wrap([$diary, 'add']));
+$router->post('/diary/update', OnboardingMiddleware::wrap([$diary, 'update']));
+$router->post('/diary/delete', OnboardingMiddleware::wrap([$diary, 'delete']));
 $router->get('/goals', OnboardingMiddleware::wrap([$pages, 'goals']));
 $router->get('/weight', OnboardingMiddleware::wrap([$pages, 'weight']));
 $router->get('/onboarding', AuthMiddleware::wrap([$profile, 'showOnboarding']));

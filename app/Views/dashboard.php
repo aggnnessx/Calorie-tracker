@@ -6,6 +6,18 @@ $user = $user ?? null;
 $goal = $goal ?? null;
 $name = is_array($user) ? (string) ($user['full_name'] ?? 'there') : 'there';
 $hasGoal = is_array($goal);
+$eaten = is_array($eaten ?? null) ? $eaten : ['calories' => 0, 'protein_g' => 0, 'carbs_g' => 0, 'fat_g' => 0, 'price_paid' => 0];
+$amount = static function (float $value): string {
+    $formatted = number_format($value, 1, '.', '');
+
+    return rtrim(rtrim($formatted, '0'), '.');
+};
+$rows = [
+    'Energy' => [(float) $eaten['calories'], $hasGoal ? (float) $goal['calories'] : null, 'kcal'],
+    'Protein' => [(float) $eaten['protein_g'], $hasGoal ? (float) $goal['protein_g'] : null, 'g'],
+    'Carbs' => [(float) $eaten['carbs_g'], $hasGoal ? (float) $goal['carbs_g'] : null, 'g'],
+    'Fat' => [(float) $eaten['fat_g'], $hasGoal ? (float) $goal['fat_g'] : null, 'g'],
+];
 ?>
 <section class="hero">
     <div class="hero__copy">
@@ -19,6 +31,7 @@ $hasGoal = is_array($goal);
                 <a class="btn btn--primary" href="<?= e(url('/onboarding')) ?>">Set up your plan</a>
             <?php endif; ?>
             <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Open today’s menu</a>
+            <a class="btn btn--ghost" href="<?= e(url('/diary')) ?>">Open the diary</a>
             <a class="btn btn--ghost" href="<?= e(url('/goals')) ?>">Review goals</a>
         </div>
     </div>
@@ -33,7 +46,23 @@ $hasGoal = is_array($goal);
     <?php endif; ?>
 </section>
 
-<section class="card">
-    <h2 class="card__title">Nothing saved for this screen yet</h2>
-    <p class="card__text">When meals are logged, this dashboard will show eaten / goal / remaining for the day.</p>
+<section class="stack" aria-labelledby="today-eaten">
+    <h2 id="today-eaten" class="card__title">Eaten / goal / remaining</h2>
+    <div class="macros">
+        <?php foreach ($rows as $label => [$had, $target, $unit]): ?>
+            <?php $left = $target === null ? null : max(0, $target - $had); ?>
+            <article class="macro">
+                <span class="macro__label"><?= e($label) ?></span>
+                <span class="macro__value"><?= e($amount($had)) ?><?= $unit === 'g' ? ' g' : '' ?></span>
+                <p class="macro__meta">
+                    <?php if ($target === null): ?>
+                        No target yet
+                    <?php else: ?>
+                        <?= e($amount($had)) ?> / <?= e($amount($target)) ?> <?= e($unit) ?> · <?= e($amount($left)) ?> left
+                    <?php endif; ?>
+                </p>
+            </article>
+        <?php endforeach; ?>
+    </div>
+    <p class="card__text">Spent today: <?= e($amount((float) $eaten['price_paid'])) ?> som. <a href="<?= e(url('/diary')) ?>">Add or edit meals in the diary.</a></p>
 </section>
