@@ -16,20 +16,30 @@ require ROOT_PATH . '/app/bootstrap.php';
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
+use App\Controllers\FoodController;
 use App\Controllers\PageController;
+use App\Controllers\ProfileController;
 use App\Core\Router;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
+use App\Middleware\OnboardingMiddleware;
 $router = new Router();
 $pages = new PageController();
 $auth = new AuthController();
 $dashboard = new DashboardController();
 
+$profile = new ProfileController();
+$foods = new FoodController();
+
 $router->get('/', [$pages, 'home']);
-$router->get('/diary', [$pages, 'diary']);
-$router->get('/goals', [$pages, 'goals']);
-$router->get('/weight', [$pages, 'weight']);
-$router->get('/onboarding', AuthMiddleware::wrap([$pages, 'onboarding']));
+$router->get('/diary', OnboardingMiddleware::wrap([$pages, 'diary']));
+$router->get('/goals', OnboardingMiddleware::wrap([$pages, 'goals']));
+$router->get('/weight', OnboardingMiddleware::wrap([$pages, 'weight']));
+$router->get('/onboarding', AuthMiddleware::wrap([$profile, 'showOnboarding']));
+$router->post('/onboarding', AuthMiddleware::wrap([$profile, 'saveOnboarding']));
+$router->get('/onboarding/done', AuthMiddleware::wrap([$profile, 'done']));
+$router->get('/profile', OnboardingMiddleware::wrap([$profile, 'showProfile']));
+$router->post('/profile', OnboardingMiddleware::wrap([$profile, 'saveProfile']));
 
 $router->get('/login', [$auth, 'showLogin']);
 $router->post('/login', [$auth, 'login']);
@@ -37,7 +47,11 @@ $router->get('/register', [$auth, 'showRegister']);
 $router->post('/register', [$auth, 'register']);
 $router->post('/logout', [$auth, 'logout']);
 
-$router->get('/dashboard', AuthMiddleware::wrap([$dashboard, 'show']));
-$router->get('/admin', AdminMiddleware::wrap([$dashboard, 'admin']));
+$router->get('/dashboard', OnboardingMiddleware::wrap([$dashboard, 'show']));
+$router->get('/admin', AdminMiddleware::wrap([$foods, 'index']));
+$router->get('/admin/foods', AdminMiddleware::wrap([$foods, 'index']));
+$router->get('/admin/foods/new', AdminMiddleware::wrap([$foods, 'create']));
+$router->get('/admin/foods/edit', AdminMiddleware::wrap([$foods, 'edit']));
+$router->post('/admin/foods/save', AdminMiddleware::wrap([$foods, 'save']));
 
 $router->dispatch();

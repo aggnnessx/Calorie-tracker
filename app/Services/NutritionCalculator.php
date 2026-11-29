@@ -49,6 +49,32 @@ final class NutritionCalculator
         'muscle_gain' => 2.0,
     ];
 
+    public static function ageFromBirthDate(string $birthDate, string $today): int
+    {
+        $born = self::parseDate($birthDate);
+        $on = self::parseDate($today);
+        if ($born > $on) {
+            throw new InvalidArgumentException('Birth date is in the future.');
+        }
+
+        return $born->diff($on)->y;
+    }
+
+    private static function parseDate(string $value): \DateTimeImmutable
+    {
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $errors = \DateTimeImmutable::getLastErrors();
+        if (
+            !$date instanceof \DateTimeImmutable
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $date->format('Y-m-d') !== $value
+        ) {
+            throw new InvalidArgumentException('Birth date is not a real date.');
+        }
+
+        return $date;
+    }
+
     public static function bmr(string $gender, float $weightKg, float $heightCm, int $age): int
     {
         self::assertGender($gender);

@@ -38,6 +38,18 @@ final class AuthService
         return (self::user()['role'] ?? '') === 'admin';
     }
 
+    public static function needsOnboarding(): bool
+    {
+        $user = self::user();
+        if ($user === null || ($user['role'] ?? '') === 'admin') {
+            return false;
+        }
+
+        $row = \App\Repositories\UserRepository::make()->findById((int) $user['id']);
+
+        return $row === null || (int) ($row['onboarding_done'] ?? 0) !== 1;
+    }
+
     /**
      * @param array<string, mixed> $input
      * @return array{ok: bool, errors: array<string, string>, old: array<string, string>}

@@ -10,7 +10,6 @@ $_SERVER['REQUEST_METHOD'] = 'GET';
 
 require ROOT_PATH . '/app/bootstrap.php';
 
-use App\Controllers\PageController;
 use App\Core\View;
 
 function assert_contains(string $haystack, string $needle, string $label): void
@@ -25,7 +24,10 @@ function assert_contains(string $haystack, string $needle, string $label): void
 $html = View::make('onboarding.php', [
     'title' => 'Onboarding',
     'currentNav' => 'onboarding',
-    'allergens' => ['Gluten', 'Milk', 'Eggs', 'Fish', 'Peanuts', 'Soy', 'Sesame', 'Mustard'],
+    'allergens' => [
+        ['id' => 1, 'name' => 'Gluten'],
+        ['id' => 2, 'name' => 'Milk'],
+    ],
 ]);
 
 assert_contains($html, 'data-step="1"', 'body step');
@@ -42,17 +44,12 @@ assert_contains($html, 'name="daily_budget"', 'budget field');
 assert_contains($html, 'id="onboarding-next"', 'next button');
 assert_contains($html, 'id="onboarding-back"', 'back button');
 assert_contains($html, 'onboarding.js', 'step script');
-assert_contains($html, 'Nothing is saved yet', 'unsaved notice');
+assert_contains($html, 'method="post"', 'form posts');
+assert_contains($html, 'name="_csrf"', 'csrf field');
+assert_contains($html, 'id="onboarding-finish" type="submit"', 'finish submits');
 
 $routes = (string) file_get_contents(ROOT_PATH . '/public/index.php');
 assert_contains($routes, "get('/onboarding'", 'onboarding route');
-if (str_contains($routes, "post('/onboarding'")) {
-    fwrite(STDERR, "FAIL onboarding must not save yet\n");
-    exit(1);
-}
-echo "PASS onboarding has no save route\n";
-
-$controller = new PageController();
-assert_contains(get_class($controller), 'PageController', 'controller loads');
+assert_contains($routes, "post('/onboarding'", 'onboarding save route');
 
 echo "All onboarding checks passed\n";
