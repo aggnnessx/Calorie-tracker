@@ -1,6 +1,15 @@
 <?php
 
 declare(strict_types=1);
+
+$goal = is_array($goal ?? null) ? $goal : null;
+$targets = [
+    'Energy' => $goal === null ? null : (int) $goal['calories'],
+    'Protein' => $goal === null ? null : (int) $goal['protein_g'],
+    'Carbs' => $goal === null ? null : (int) $goal['carbs_g'],
+    'Fat' => $goal === null ? null : (int) $goal['fat_g'],
+];
+$units = ['Energy' => 'kcal', 'Protein' => 'g', 'Carbs' => 'g', 'Fat' => 'g'];
 ?>
 <section class="hero">
     <div class="hero__copy">
@@ -14,85 +23,47 @@ declare(strict_types=1);
     </div>
     <aside class="macro macro--feature">
         <span class="macro__label">Still to eat today</span>
-        <span class="macro__value">700 kcal</span>
-        <p class="macro__meta">50 g protein left · maintenance day</p>
+        <?php if ($goal === null): ?>
+            <span class="macro__value">—</span>
+            <p class="macro__meta">Finish your plan to see a target.</p>
+        <?php else: ?>
+            <span class="macro__value"><?= e(number_format((int) $goal['calories'])) ?> kcal</span>
+            <p class="macro__meta"><?= e((string) $goal['protein_g']) ?> g protein left · nothing logged yet</p>
+        <?php endif; ?>
     </aside>
 </section>
 
 <section class="stack" aria-labelledby="summary-heading">
     <h2 id="summary-heading" class="card__title">Eaten / goal / remaining</h2>
     <div class="macros">
-        <article class="macro">
-            <span class="macro__label">Energy</span>
-            <span class="macro__value">1,400</span>
-            <div class="macro__bar" role="progressbar" aria-valuemin="0" aria-valuemax="2100" aria-valuenow="1400" aria-label="Calories eaten">
-                <span class="macro__fill macro__fill--kcal"></span>
-            </div>
-            <p class="macro__meta">1,400 / 2,100 kcal · 700 left</p>
-        </article>
-        <article class="macro">
-            <span class="macro__label">Protein</span>
-            <span class="macro__value">80 g</span>
-            <div class="macro__bar" role="progressbar" aria-valuemin="0" aria-valuemax="130" aria-valuenow="80" aria-label="Protein eaten">
-                <span class="macro__fill macro__fill--protein"></span>
-            </div>
-            <p class="macro__meta">80 / 130 g · 50 left</p>
-        </article>
-        <article class="macro">
-            <span class="macro__label">Carbs</span>
-            <span class="macro__value">180 g</span>
-            <div class="macro__bar" role="progressbar" aria-valuemin="0" aria-valuemax="230" aria-valuenow="180" aria-label="Carbs eaten">
-                <span class="macro__fill macro__fill--carbs"></span>
-            </div>
-            <p class="macro__meta">180 / 230 g · 50 left</p>
-        </article>
-        <article class="macro">
-            <span class="macro__label">Fat</span>
-            <span class="macro__value">50 g</span>
-            <div class="macro__bar" role="progressbar" aria-valuemin="0" aria-valuemax="70" aria-valuenow="50" aria-label="Fat eaten">
-                <span class="macro__fill macro__fill--fat"></span>
-            </div>
-            <p class="macro__meta">50 / 70 g · 20 left</p>
-        </article>
+        <?php foreach ($targets as $label => $target): ?>
+            <article class="macro">
+                <span class="macro__label"><?= e($label) ?></span>
+                <span class="macro__value"><?= $target === null ? '—' : '0' . ($units[$label] === 'g' ? ' g' : '') ?></span>
+                <div class="macro__bar" role="progressbar" aria-valuemin="0" aria-valuemax="<?= e((string) ($target ?? 0)) ?>" aria-valuenow="0" aria-label="<?= e($label) ?> eaten">
+                    <span class="macro__fill" style="width: 0%"></span>
+                </div>
+                <?php if ($target === null): ?>
+                    <p class="macro__meta">No target yet</p>
+                <?php else: ?>
+                    <p class="macro__meta">0 / <?= e(number_format($target)) ?> <?= e($units[$label]) ?> · <?= e(number_format($target)) ?> left</p>
+                <?php endif; ?>
+            </article>
+        <?php endforeach; ?>
     </div>
 </section>
 
 <div class="grid-2">
     <section class="card card--feature" id="log-meal">
         <h2 class="card__title">Log a meal</h2>
-        <p class="card__text">Pick a meal and how many portions you ate.</p>
-        <form class="form" action="<?= e(url('/')) ?>" method="get">
-            <div class="form__row">
-                <div class="form__field">
-                    <label class="form__label" for="meal">Meal</label>
-                    <select class="form__select" id="meal" name="meal">
-                        <option>Breakfast</option>
-                        <option>Lunch</option>
-                        <option selected>Dinner</option>
-                        <option>Snack</option>
-                    </select>
-                </div>
-                <div class="form__field">
-                    <label class="form__label" for="servings">Servings</label>
-                    <input class="form__input" id="servings" name="servings" type="number" min="0.25" step="0.25" value="1">
-                    <p class="form__hint">One serving matches the portion on the menu card.</p>
-                </div>
-            </div>
-            <div class="form__field">
-                <label class="form__label" for="note">Note</label>
-                <textarea class="form__textarea" id="note" name="note" placeholder="Optional, for example “half portion”"></textarea>
-            </div>
-            <div class="btn-row">
-                <button class="btn btn--primary" type="submit">Save meal</button>
-                <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Cancel</a>
-            </div>
-        </form>
+        <p class="card__text">Meal logging is the next milestone. Open a dish for its price and nutrition, then come back here when saving meals is switched on.</p>
+        <a class="btn btn--primary" href="#today-menu">Browse the menu</a>
     </section>
 
     <section class="combo combo--fit" aria-labelledby="combo-heading">
-        <p class="eyebrow">Fits what is left</p>
+        <p class="eyebrow">Example only</p>
         <h2 class="card__title" id="combo-heading">Lagman and cabbage salad</h2>
-        <p class="card__text">One bowl of lagman plus a side salad uses most of the remaining energy without going over protein.</p>
+        <p class="card__text">A sample of the planner from the design notes. It is not calculated from your goal yet.</p>
         <div class="combo__totals">
             <div>
                 <span class="macro__label">Combo energy</span>

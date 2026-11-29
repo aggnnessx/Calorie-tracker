@@ -29,8 +29,7 @@ final class AuthController
             }
             $intended = $_SESSION['_intended'] ?? '/dashboard';
             unset($_SESSION['_intended']);
-            $path = is_string($intended) && str_starts_with($intended, '/') ? $intended : '/dashboard';
-            redirect($path);
+            redirect($this->safePath($intended));
         }
 
         $this->renderLogin($result['errors'], $result['old']);
@@ -60,6 +59,21 @@ final class AuthController
         AuthService::logout();
         Session::flash('success', 'You signed out.');
         redirect('/');
+    }
+
+    private function safePath(mixed $path): string
+    {
+        if (
+            !is_string($path)
+            || !str_starts_with($path, '/')
+            || str_starts_with($path, '//')
+            || str_contains($path, '\\')
+            || str_contains($path, ':')
+        ) {
+            return '/dashboard';
+        }
+
+        return $path;
     }
 
     private function redirectIfSignedIn(): void

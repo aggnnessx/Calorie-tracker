@@ -26,6 +26,48 @@ final class MenuRepository
     }
 
     /** @return array<string, mixed>|null */
+    public function food(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT f.id, f.name, f.description, f.image_path, f.portion_label, f.portion_grams,
+                    f.calories, f.protein_g, f.carbs_g, f.fat_g, f.base_price, f.category_id,
+                    c.name AS category_name
+             FROM food_items f
+             JOIN food_categories c ON c.id = f.category_id
+             WHERE f.id = :id
+             LIMIT 1'
+        );
+        $stmt->execute(['id' => $id]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            return null;
+        }
+
+        $rows = $this->attachAllergens([$row]);
+
+        return $rows[0];
+    }
+
+    /** @return array<string, mixed>|null */
+    public function publishedFood(string $date, int $foodId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT dmi.price
+             FROM daily_menu_items dmi
+             JOIN daily_menus m ON m.id = dmi.menu_id
+             WHERE m.menu_date = :menu_date
+               AND m.is_published = 1
+               AND dmi.is_available = 1
+               AND dmi.food_item_id = :food_id
+             LIMIT 1'
+        );
+        $stmt->execute(['menu_date' => $date, 'food_id' => $foodId]);
+        $row = $stmt->fetch();
+
+        return $row ?: null;
+    }
+
+    /** @return array<string, mixed>|null */
     public function findByDate(string $date): ?array
     {
         $stmt = $this->pdo->prepare(

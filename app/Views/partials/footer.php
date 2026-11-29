@@ -8,7 +8,7 @@ $appName = $appName ?? ($_ENV['APP_NAME'] ?? 'UCA Calorie Tracker');
     <div class="container footer__grid">
         <div>
             <p class="footer__brand"><?= e($appName) ?></p>
-            <p class="footer__note">Campus meals are free. This tracker only counts energy and macros from today’s cafeteria menu.</p>
+            <p class="footer__note">Each menu card shows that day’s price. This tracker counts the energy and macros from today’s cafeteria line.</p>
         </div>
         <ul class="footer__links">
             <li><a href="<?= e(url('/')) ?>">Menu</a></li>

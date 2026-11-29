@@ -35,6 +35,7 @@ $foods = new FoodController();
 $dayMenu = new MenuController();
 
 $router->get('/', [$pages, 'home']);
+$router->get('/food', [$pages, 'food']);
 $router->get('/diary', OnboardingMiddleware::wrap([$pages, 'diary']));
 $router->get('/goals', OnboardingMiddleware::wrap([$pages, 'goals']));
 $router->get('/weight', OnboardingMiddleware::wrap([$pages, 'weight']));

@@ -1,0 +1,38 @@
+# Meal planner
+
+One page for the next milestone. The planner suggests a combination of dishes from the published menu that fits what the student still has left to eat.
+
+## Inputs
+
+- Signed-in student, with onboarding finished.
+- Date. Default is today. Only a published menu is eligible.
+- Latest `nutrition_goals` row: calories, protein, carbs, fat.
+- Foods already logged that day. Until the diary exists, eaten is 0, so remaining equals the goal.
+- Remaining = goal − eaten, never below 0.
+- Profile allergens from `user_allergens`.
+- Optional daily budget in som. The field is on the profile form and is not stored yet, so the first version can ignore budget or treat a blank budget as “no limit”.
+
+## Filters
+
+A dish is dropped before scoring when any of these are true:
+
+- It is not on the published menu for that date, or `is_available` is 0.
+- Its category was unchecked by the student.
+- It contains an allergen on the student’s profile. The menu can already hide these; the planner uses the same rule and does not offer a “show anyway” path.
+- Its day price is above the remaining budget, once a budget is stored.
+- One portion already exceeds the remaining calories. Smaller portions can be a later option. The first version uses one cafeteria portion.
+
+## Scoring
+
+Score each dish, then pick a small set (up to 3) whose portions sum to at most the remaining calories.
+
+For one dish:
+
+- Protein fit: `min(protein, protein remaining) / protein remaining` when protein remaining is above 0, else 0.
+- Calorie fit: `1 − (dish calories / remaining calories)`. A dish that uses almost all remaining calories scores lower here so a side can still fit.
+- Price fit: `1 − (day price / remaining budget)` when a budget exists, else 0.5.
+- Score = `0.5 × protein fit + 0.3 × calorie fit + 0.2 × price fit`.
+
+The combination is the highest-scoring dish, plus the next dishes that still fit in the leftover calories and budget. Ties go to the higher protein, then the lower price, then the name.
+
+The result shows each dish, the day price, the four macros, and the leftover calories and protein. It does not save a meal. Saving stays on the diary.

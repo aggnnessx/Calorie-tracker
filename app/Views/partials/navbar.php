@@ -35,9 +35,9 @@ if ($signedIn) {
                 <path d="M16 7.5c.2 2.4-.8 3.6.2 5.4 1 1.8.4 4.2-2.6 4.6-2.2.3-3.4-1.5-2.6-3.2.3 1.2 0 2-1 2.8C8.8 15.4 10.2 10.6 16 7.5Z" fill="#fff"/>
                 <defs>
                     <radialGradient id="mark-ember" cx="0.3" cy="0.3" r="0.85">
-                        <stop offset="0" stop-color="#ff6b35"/>
-                        <stop offset="0.45" stop-color="#d62828"/>
-                        <stop offset="1" stop-color="#6a0f0f"/>
+                        <stop offset="0" stop-color="#fdba74"/>
+                        <stop offset="0.45" stop-color="#f97316"/>
+                        <stop offset="1" stop-color="#c2410c"/>
                     </radialGradient>
                 </defs>
             </svg>
