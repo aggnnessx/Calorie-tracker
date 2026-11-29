@@ -11,7 +11,8 @@ $name = is_array($user) ? (string) ($user['full_name'] ?? 'there') : 'there';
         <h1 class="page-title">Hello, <?= e($name) ?></h1>
         <p class="lead">Signed in. Use today’s cafeteria line to fill the remaining calories and protein — the kitchen does not charge students.</p>
         <div class="hero__actions">
-            <a class="btn btn--primary" href="<?= e(url('/')) ?>">Open today’s menu</a>
+            <a class="btn btn--primary" href="<?= e(url('/onboarding')) ?>">Set up your plan</a>
+            <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Open today’s menu</a>
             <a class="btn btn--ghost" href="<?= e(url('/goals')) ?>">Review goals</a>
         </div>
     </div>

@@ -29,6 +29,7 @@ $router->get('/', [$pages, 'home']);
 $router->get('/diary', [$pages, 'diary']);
 $router->get('/goals', [$pages, 'goals']);
 $router->get('/weight', [$pages, 'weight']);
+$router->get('/onboarding', AuthMiddleware::wrap([$pages, 'onboarding']));
 
 $router->get('/login', [$auth, 'showLogin']);
 $router->post('/login', [$auth, 'login']);
