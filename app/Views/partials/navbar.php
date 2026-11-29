@@ -16,7 +16,14 @@ $links = [
 
 if ($signedIn) {
     $links = ['dashboard' => ['label' => 'Dashboard', 'href' => url('/dashboard')]] + $links;
-    $links['onboarding'] = ['label' => 'Plan', 'href' => url('/onboarding')];
+    if (\App\Services\AuthService::needsOnboarding()) {
+        $links['onboarding'] = ['label' => 'Plan', 'href' => url('/onboarding')];
+    } else {
+        $links['profile'] = ['label' => 'Profile', 'href' => url('/profile')];
+    }
+    if (\App\Services\AuthService::isAdmin()) {
+        $links['admin'] = ['label' => 'Foods', 'href' => url('/admin/foods')];
+    }
 }
 ?>
 <header class="navbar">

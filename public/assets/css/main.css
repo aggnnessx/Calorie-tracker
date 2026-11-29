@@ -1236,4 +1236,16 @@ fieldset.form__field {
     .choice-grid {
         grid-template-columns: 1fr 1fr;
     }
+
+    .form__field--action {
+        align-self: end;
+    }
+}
+
+.food-default {
+    width: 160px;
+    height: 160px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
 }

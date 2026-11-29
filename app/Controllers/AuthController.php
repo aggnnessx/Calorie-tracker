@@ -23,6 +23,10 @@ final class AuthController
         $result = AuthService::make()->login($_POST);
         if ($result['ok']) {
             Session::flash('success', 'Welcome back.');
+            if (AuthService::needsOnboarding()) {
+                unset($_SESSION['_intended']);
+                redirect('/onboarding');
+            }
             $intended = $_SESSION['_intended'] ?? '/dashboard';
             unset($_SESSION['_intended']);
             $path = is_string($intended) && str_starts_with($intended, '/') ? $intended : '/dashboard';
@@ -44,8 +48,8 @@ final class AuthController
 
         $result = AuthService::make()->register($_POST);
         if ($result['ok']) {
-            Session::flash('success', 'Your account is ready.');
-            redirect('/dashboard');
+            Session::flash('success', 'Your account is ready. Set up your plan next.');
+            redirect('/onboarding');
         }
 
         $this->renderRegister($result['errors'], $result['old']);
@@ -61,7 +65,7 @@ final class AuthController
     private function redirectIfSignedIn(): void
     {
         if (AuthService::check()) {
-            redirect('/dashboard');
+            redirect(AuthService::needsOnboarding() ? '/onboarding' : '/dashboard');
         }
     }
 

@@ -9,8 +9,8 @@
     var next = document.getElementById('onboarding-next');
     var finish = document.getElementById('onboarding-finish');
     var label = document.getElementById('onboarding-step-label');
-    var note = document.getElementById('onboarding-note');
-    var index = 0;
+    var start = parseInt(form.getAttribute('data-start-step') || '1', 10);
+    var index = start >= 1 && start <= steps.length ? start - 1 : 0;
 
     function show() {
         steps.forEach(function (step, stepIndex) {
@@ -24,15 +24,14 @@
         }
     }
 
-    function stepIsValid() {
-        var fields = steps[index].querySelectorAll('input, select, textarea');
+    function invalidIn(step) {
+        var fields = step.querySelectorAll('input, select, textarea');
         for (var i = 0; i < fields.length; i += 1) {
             if (!fields[i].checkValidity()) {
-                fields[i].reportValidity();
-                return false;
+                return fields[i];
             }
         }
-        return true;
+        return null;
     }
 
     back.addEventListener('click', function () {
@@ -43,7 +42,9 @@
     });
 
     next.addEventListener('click', function () {
-        if (!stepIsValid()) {
+        var bad = invalidIn(steps[index]);
+        if (bad) {
+            bad.reportValidity();
             return;
         }
         if (index < steps.length - 1) {
@@ -52,17 +53,17 @@
         }
     });
 
-    finish.addEventListener('click', function () {
-        if (!stepIsValid()) {
-            return;
-        }
-        if (note) {
-            note.hidden = false;
-        }
-    });
-
     form.addEventListener('submit', function (event) {
-        event.preventDefault();
+        for (var stepIndex = 0; stepIndex < steps.length; stepIndex += 1) {
+            var bad = invalidIn(steps[stepIndex]);
+            if (bad) {
+                event.preventDefault();
+                index = stepIndex;
+                show();
+                bad.reportValidity();
+                return;
+            }
+        }
     });
 
     show();

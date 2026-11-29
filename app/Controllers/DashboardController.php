@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\View;
+use App\Repositories\GoalRepository;
 use App\Services\AuthService;
 
 final class DashboardController
 {
     public function show(): void
     {
+        $user = AuthService::user();
+        $goal = $user === null ? null : GoalRepository::make()->latest((int) $user['id']);
         View::render('dashboard.php', [
             'title' => 'Dashboard',
             'currentNav' => 'dashboard',
-            'user' => AuthService::user(),
+            'user' => $user,
+            'goal' => $goal,
         ]);
     }
 

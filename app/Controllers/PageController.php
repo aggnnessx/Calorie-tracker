@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\View;
+use App\Services\AuthService;
 
 final class PageController
 {
     public function home(): void
     {
+        if (AuthService::needsOnboarding()) {
+            redirect('/onboarding');
+        }
+
         View::render('home.php', [
             'title' => 'Home',
             'currentNav' => 'menu',
@@ -46,21 +51,4 @@ final class PageController
         ]);
     }
 
-    public function onboarding(): void
-    {
-        View::render('onboarding.php', [
-            'title' => 'Onboarding',
-            'currentNav' => 'onboarding',
-            'allergens' => [
-                'Gluten',
-                'Milk',
-                'Eggs',
-                'Fish',
-                'Peanuts',
-                'Soy',
-                'Sesame',
-                'Mustard',
-            ],
-        ]);
-    }
 }
