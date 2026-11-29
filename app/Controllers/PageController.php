@@ -45,4 +45,22 @@ final class PageController
             'message' => 'One weigh-in per day will be recorded here.',
         ]);
     }
+
+    public function onboarding(): void
+    {
+        View::render('onboarding.php', [
+            'title' => 'Onboarding',
+            'currentNav' => 'onboarding',
+            'allergens' => [
+                'Gluten',
+                'Milk',
+                'Eggs',
+                'Fish',
+                'Peanuts',
+                'Soy',
+                'Sesame',
+                'Mustard',
+            ],
+        ]);
+    }
 }

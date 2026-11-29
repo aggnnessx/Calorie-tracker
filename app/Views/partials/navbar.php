@@ -16,6 +16,7 @@ $links = [
 
 if ($signedIn) {
     $links = ['dashboard' => ['label' => 'Dashboard', 'href' => url('/dashboard')]] + $links;
+    $links['onboarding'] = ['label' => 'Plan', 'href' => url('/onboarding')];
 }
 ?>
 <header class="navbar">
