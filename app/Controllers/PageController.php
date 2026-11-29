@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\View;
+use App\Repositories\MenuRepository;
 use App\Services\AuthService;
+use App\Services\MenuService;
 
 final class PageController
 {
@@ -15,9 +17,26 @@ final class PageController
             redirect('/onboarding');
         }
 
+        $date = MenuService::normalizeDate((string) ($_GET['date'] ?? '')) ?? date('Y-m-d');
+        $categoryId = (int) ($_GET['category'] ?? 0);
+        $hideUnsafe = isset($_GET['hide']) && (string) $_GET['hide'] === '1';
+        $user = AuthService::user();
+        $menu = MenuService::make()->studentMenu(
+            $date,
+            $user === null ? null : (int) $user['id'],
+            $categoryId > 0 ? $categoryId : null,
+            $hideUnsafe && $user !== null
+        );
+
         View::render('home.php', [
-            'title' => 'Home',
+            'title' => 'Menu',
             'currentNav' => 'menu',
+            'menuDate' => $date,
+            'categoryId' => $categoryId,
+            'hideUnsafe' => $hideUnsafe,
+            'menu' => $menu,
+            'categories' => MenuRepository::make()->categories(),
+            'signedIn' => $user !== null,
         ]);
     }
 
