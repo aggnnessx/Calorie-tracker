@@ -131,6 +131,8 @@ final class PlannerService
         $picked = [];
         $usedCalories = 0.0;
         $usedProtein = 0.0;
+        $usedCarbs = 0.0;
+        $usedFat = 0.0;
         $usedPrice = 0.0;
 
         foreach ($eligible as $food) {
@@ -153,6 +155,8 @@ final class PlannerService
             }
             $usedCalories += $calories;
             $usedProtein += (float) ($food['protein_g'] ?? 0);
+            $usedCarbs += (float) ($food['carbs_g'] ?? 0);
+            $usedFat += (float) ($food['fat_g'] ?? 0);
             $usedPrice += $price;
         }
 
@@ -161,6 +165,8 @@ final class PlannerService
             'totals' => [
                 'calories' => round($usedCalories, 1),
                 'protein_g' => round($usedProtein, 1),
+                'carbs_g' => round($usedCarbs, 1),
+                'fat_g' => round($usedFat, 1),
                 'price' => round($usedPrice, 2),
             ],
             'leftover' => [
@@ -169,6 +175,168 @@ final class PlannerService
                 'budget' => $leftBudget === null ? null : round(max(0, $leftBudget), 2),
             ],
         ];
+    }
+
+    public const NO_MENU = 'The cafeteria has not published a menu for this day.';
+    public const NO_GOAL = 'Set a calorie target before planning a plate.';
+    public const NO_CALORIES = 'You have no calories left today.';
+    public const NO_FIT = 'Nothing on today\'s menu fits the calories you have left.';
+    public const BUDGET_LOW = 'Nothing on today\'s menu fits the budget you have left.';
+
+    /**
+     * Up to three different plates, or a message when nothing can be planned.
+     *
+     * @param list<array<string, mixed>> $foods
+     * @param array{allergen_ids?: list<int>, remaining_calories?: float|int, remaining_protein?: float|int, remaining_budget?: float|int|null} $limits
+     * @return array{message: string, results: list<array{reason: string, items: list<array<string, mixed>>, totals: array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price: float}}>}
+     */
+    public function explain(bool $published, bool $hasGoal, array $foods, array $limits): array
+    {
+        if (!$published) {
+            return ['message' => self::NO_MENU, 'results' => []];
+        }
+        if (!$hasGoal) {
+            return ['message' => self::NO_GOAL, 'results' => []];
+        }
+        if ((float) ($limits['remaining_calories'] ?? 0) <= 0) {
+            return ['message' => self::NO_CALORIES, 'results' => []];
+        }
+
+        $openBudget = $limits;
+        $openBudget['remaining_budget'] = null;
+        if ($this->filter($foods, $openBudget) === []) {
+            return ['message' => self::NO_FIT, 'results' => []];
+        }
+        if ($this->filter($foods, $limits) === []) {
+            return ['message' => self::BUDGET_LOW, 'results' => []];
+        }
+
+        return ['message' => '', 'results' => $this->suggest($foods, $limits, 3)];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $foods
+     * @param array{allergen_ids?: list<int>, remaining_calories?: float|int, remaining_protein?: float|int, remaining_budget?: float|int|null} $limits
+     * @return list<array{reason: string, items: list<array<string, mixed>>, totals: array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price: float}}>
+     */
+    public function suggest(array $foods, array $limits, int $count = 3): array
+    {
+        $count = max(1, $count);
+        $excluded = [];
+        $seen = [];
+        $plates = [];
+
+        for ($attempt = 0; count($plates) < $count && $attempt < 8; $attempt++) {
+            $pool = [];
+            foreach ($foods as $food) {
+                if (!in_array((int) ($food['id'] ?? 0), $excluded, true)) {
+                    $pool[] = $food;
+                }
+            }
+            $plate = $this->combine($pool, $limits);
+            if ($plate['items'] === []) {
+                break;
+            }
+
+            $ids = array_map(static fn (array $item): int => (int) ($item['id'] ?? 0), $plate['items']);
+            $anchor = $ids[0];
+            sort($ids);
+            $key = implode('-', $ids);
+            $excluded[] = $anchor;
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $plates[] = $plate;
+        }
+
+        $results = [];
+        foreach ($plates as $index => $plate) {
+            $presented = $this->presentPlate($plate);
+            $results[] = [
+                'reason' => $this->reason($presented, $index, $results[0] ?? null),
+                'items' => $presented['items'],
+                'totals' => $presented['totals'],
+            ];
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param array{items: list<array<string, mixed>>} $plate
+     * @return array{items: list<array<string, mixed>>, totals: array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price: float}}
+     */
+    private function presentPlate(array $plate): array
+    {
+        $items = [];
+        $totals = ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0, 'price' => 0.0];
+        foreach ($plate['items'] as $item) {
+            $line = [
+                'id' => (int) ($item['id'] ?? 0),
+                'name' => (string) ($item['name'] ?? ''),
+                'calories' => round((float) ($item['calories'] ?? 0), 1),
+                'protein_g' => round((float) ($item['protein_g'] ?? 0), 1),
+                'carbs_g' => round((float) ($item['carbs_g'] ?? 0), 1),
+                'fat_g' => round((float) ($item['fat_g'] ?? 0), 1),
+                'price' => round((float) ($item['price'] ?? 0), 2),
+            ];
+            $items[] = $line;
+            $totals['calories'] += $line['calories'];
+            $totals['protein_g'] += $line['protein_g'];
+            $totals['carbs_g'] += $line['carbs_g'];
+            $totals['fat_g'] += $line['fat_g'];
+            $totals['price'] += $line['price'];
+        }
+
+        return [
+            'items' => $items,
+            'totals' => [
+                'calories' => round($totals['calories'], 1),
+                'protein_g' => round($totals['protein_g'], 1),
+                'carbs_g' => round($totals['carbs_g'], 1),
+                'fat_g' => round($totals['fat_g'], 1),
+                'price' => round($totals['price'], 2),
+            ],
+        ];
+    }
+
+    /**
+     * @param array{items: list<array<string, mixed>>, totals: array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price: float}} $plate
+     * @param array{items: list<array<string, mixed>>, totals: array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price: float}}|null $first
+     */
+    private function reason(array $plate, int $index, ?array $first): string
+    {
+        $names = array_map(static fn (array $item): string => (string) $item['name'], $plate['items']);
+        $label = $this->joinNames($names);
+        if ($index === 0) {
+            return $label . '. Best match for the protein, calories, and price you have left.';
+        }
+        if ($first !== null && $plate['totals']['price'] < $first['totals']['price']) {
+            return $label . '. Costs less than the top plate and still fits.';
+        }
+
+        return $label . '. Another combination that fits the calories you have left.';
+    }
+
+    /** @param list<string> $names */
+    private function joinNames(array $names): string
+    {
+        $names = array_values(array_filter($names, static fn (string $name): bool => $name !== ''));
+        $count = count($names);
+        if ($count === 0) {
+            return 'This plate';
+        }
+        if ($count === 1) {
+            return $names[0];
+        }
+        if ($count === 2) {
+            return $names[0] . ' and ' . $names[1];
+        }
+
+        $last = array_pop($names);
+
+        return implode(', ', $names) . ', and ' . $last;
     }
 
     private function unit(float $value): float

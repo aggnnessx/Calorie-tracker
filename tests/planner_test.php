@@ -151,4 +151,76 @@ $config = require ROOT_PATH . '/config/planner.php';
 assert_same($config['max_items'], 4, 'planner config caps a plate at four dishes');
 assert_same($config['weights'], ['protein' => 0.5, 'calories' => 0.3, 'price' => 0.2], 'planner config stores the goal weights');
 
+$plates = [];
+foreach ([60, 50, 40, 30, 20, 10] as $protein) {
+    $plates[] = [
+        'id' => $protein,
+        'name' => 'Dish ' . $protein,
+        'calories' => 80,
+        'protein_g' => $protein,
+        'carbs_g' => 10,
+        'fat_g' => 5,
+        'price' => 12,
+        'is_available' => true,
+        'allergen_ids' => [],
+    ];
+}
+$planLimits = [
+    'allergen_ids' => [],
+    'remaining_calories' => 200,
+    'remaining_protein' => 100,
+    'remaining_budget' => null,
+];
+$suggested = $planner->suggest($plates, $planLimits, 3);
+assert_same(count($suggested), 3, 'suggest returns three different plates');
+$suggestedNames = array_map(
+    static fn (array $plate): array => array_map(static fn (array $item): string => (string) $item['name'], $plate['items']),
+    $suggested
+);
+assert_same($suggestedNames, [
+    ['Dish 60', 'Dish 50'],
+    ['Dish 50', 'Dish 40'],
+    ['Dish 40', 'Dish 30'],
+], 'each plate drops the previous anchor dish');
+assert_same($suggested[0]['totals'], [
+    'calories' => 160.0,
+    'protein_g' => 110.0,
+    'carbs_g' => 20.0,
+    'fat_g' => 10.0,
+    'price' => 24.0,
+], 'a plate total adds kcal, macros, and price');
+assert_same(
+    str_contains($suggested[0]['reason'], 'Best match for the protein, calories, and price you have left.'),
+    true,
+    'the top plate explains why it was chosen'
+);
+assert_same($suggested[1]['reason'] !== '' && $suggested[2]['reason'] !== '', true, 'every plate has a reason');
+
+$cheap = $plates;
+$cheap[2]['price'] = 4;
+$cheap[3]['price'] = 4;
+$cheaper = $planner->suggest($cheap, $planLimits, 3);
+assert_same(
+    str_contains($cheaper[2]['reason'], 'Costs less than the top plate'),
+    true,
+    'a cheaper later plate says so'
+);
+
+$edges = new PlannerService();
+$edgeLimits = ['allergen_ids' => [], 'remaining_calories' => 500, 'remaining_protein' => 40, 'remaining_budget' => 10];
+$edgeFoods = [
+    ['id' => 1, 'name' => 'Plov', 'calories' => 200, 'protein_g' => 20, 'carbs_g' => 30, 'fat_g' => 8, 'price' => 40, 'is_available' => true, 'allergen_ids' => []],
+];
+assert_same($edges->explain(false, true, $edgeFoods, $edgeLimits)['message'], PlannerService::NO_MENU, 'no menu is explained');
+assert_same($edges->explain(true, false, $edgeFoods, $edgeLimits)['message'], PlannerService::NO_GOAL, 'no calorie target is explained');
+$noCalories = $edgeLimits;
+$noCalories['remaining_calories'] = 0;
+assert_same($edges->explain(true, true, $edgeFoods, $noCalories)['message'], PlannerService::NO_CALORIES, 'zero calories left is explained');
+assert_same($edges->explain(true, true, $edgeFoods, $noCalories)['results'], [], 'zero calories left returns no plates');
+$tooBig = $edgeLimits;
+$tooBig['remaining_calories'] = 50;
+$tooBig['remaining_budget'] = null;
+assert_same($edges->explain(true, true, $edgeFoods, $tooBig)['message'], PlannerService::NO_FIT, 'a dish above the calories left is explained');
+assert_same($edges->explain(true, true, $edgeFoods, $edgeLimits)['message'], PlannerService::BUDGET_LOW, 'a budget below every dish is explained');
+
 echo "All planner checks passed\n";

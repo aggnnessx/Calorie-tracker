@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Repositories\GoalRepository;
+use App\Repositories\ProfileRepository;
+use App\Services\AuthService;
+use App\Services\DiaryService;
+use App\Services\MenuService;
+use App\Services\PlannerService;
+
+final class PlannerController
+{
+    public function generate(): void
+    {
+        $user = AuthService::user();
+        if ($user === null) {
+            json_response(['ok' => false, 'error' => 'Sign in to plan a plate.', 'message' => '', 'results' => []], 401);
+        }
+
+        $input = json_body();
+        if ($input === []) {
+            $input = $_POST;
+        }
+        $userId = (int) $user['id'];
+        $date = MenuService::normalizeDate((string) ($input['date'] ?? '')) ?? date('Y-m-d');
+        $budget = $this->budget($input['budget'] ?? null);
+        if ($budget === false) {
+            json_response([
+                'ok' => false,
+                'error' => 'Enter a budget of 0 or more, or leave it blank.',
+                'message' => 'Enter a budget of 0 or more, or leave it blank.',
+                'results' => [],
+            ], 422);
+        }
+
+        $goal = GoalRepository::make()->latest($userId);
+        $menu = MenuService::make()->studentMenu($date, $userId, null, false);
+        $limits = [
+            'allergen_ids' => ProfileRepository::make()->allergenIds($userId),
+            'remaining_calories' => 0,
+            'remaining_protein' => 0,
+            'remaining_budget' => $budget,
+        ];
+        if ($goal !== null) {
+            $remaining = DiaryService::make()->remaining($userId, $date, $goal);
+            $limits['remaining_calories'] = $remaining['calories'] ?? 0;
+            $limits['remaining_protein'] = $remaining['protein_g'] ?? 0;
+        }
+
+        $foods = [];
+        foreach ($menu['items'] as $item) {
+            $allergenIds = [];
+            foreach ($item['allergens'] ?? [] as $allergen) {
+                $allergenIds[] = (int) ($allergen['id'] ?? 0);
+            }
+            $foods[] = [
+                'id' => (int) ($item['id'] ?? 0),
+                'name' => (string) ($item['name'] ?? ''),
+                'calories' => (float) ($item['calories'] ?? 0),
+                'protein_g' => (float) ($item['protein_g'] ?? 0),
+                'carbs_g' => (float) ($item['carbs_g'] ?? 0),
+                'fat_g' => (float) ($item['fat_g'] ?? 0),
+                'price' => (float) ($item['price'] ?? 0),
+                'is_available' => !empty($item['is_available']),
+                'allergen_ids' => $allergenIds,
+            ];
+        }
+
+        $plan = (new PlannerService())->explain($menu['published'], $goal !== null, $foods, $limits);
+        json_response([
+            'ok' => true,
+            'error' => '',
+            'message' => $plan['message'],
+            'results' => $plan['results'],
+        ]);
+    }
+
+    /** @return float|null|false null means no limit, false means the value is invalid */
+    private function budget(mixed $value): float|null|false
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_numeric($value) || (float) $value < 0) {
+            return false;
+        }
+
+        return round((float) $value, 2);
+    }
+}
