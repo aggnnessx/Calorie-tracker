@@ -16,15 +16,19 @@ final class DashboardController
         $user = AuthService::user();
         $userId = $user === null ? 0 : (int) $user['id'];
         $goal = $user === null ? null : GoalRepository::make()->latest($userId);
+        $diary = DiaryService::make();
+        $today = date('Y-m-d');
         $eaten = $user === null
             ? ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0, 'price_paid' => 0.0]
-            : DiaryService::make()->totals($userId, date('Y-m-d'));
+            : $diary->totals($userId, $today);
+        $remaining = $user === null ? null : $diary->remaining($userId, $today, $goal);
         View::render('dashboard.php', [
             'title' => 'Dashboard',
             'currentNav' => 'dashboard',
             'user' => $user,
             'goal' => $goal,
             'eaten' => $eaten,
+            'remaining' => $remaining,
         ]);
     }
 

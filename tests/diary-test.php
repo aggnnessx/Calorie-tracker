@@ -71,14 +71,39 @@ $line = $day['meals']['lunch'][0];
 assert_true((float) $line['calories'] === 540.0 && (float) $line['price_paid'] === 99.0, 'snapshot stores kcal and day price');
 assert_true((float) $day['totals']['calories'] === 540.0 && (float) $day['totals']['price_paid'] === 99.0, 'daily totals match the line');
 
+$left = $diary->remaining($userId, $date, [
+    'calories' => 2000,
+    'protein_g' => 100,
+    'carbs_g' => 250,
+    'fat_g' => 70,
+]);
+assert_true(
+    $left !== null
+    && $left['calories'] === 1460.0
+    && $left['protein_g'] === 80.0
+    && $left['carbs_g'] === 182.0
+    && $left['fat_g'] === 50.0,
+    'remaining calories and macros are goal minus the snapshot'
+);
+$over = $diary->remaining($userId, $date, ['calories' => 100, 'protein_g' => 1, 'carbs_g' => 1, 'fat_g' => 1]);
+assert_true($over['calories'] === 0.0 && $over['protein_g'] === 0.0 && $over['carbs_g'] === 0.0 && $over['fat_g'] === 0.0, 'remaining never goes below zero');
+assert_true($diary->remaining($userId, $date, null) === null, 'no goal means no remaining target');
+
 $pdo->prepare('UPDATE food_items SET calories = 999, base_price = 5 WHERE id = :id')->execute(['id' => $foodId]);
+$pdo->prepare(
+    'UPDATE daily_menu_items dmi
+     JOIN daily_menus m ON m.id = dmi.menu_id
+     SET dmi.price = 250
+     WHERE m.menu_date = :date AND dmi.food_item_id = :food'
+)->execute(['date' => $date, 'food' => $foodId]);
 $day = $diary->day($userId, $date);
 assert_true((float) $day['meals']['lunch'][0]['calories'] === 540.0, 'later food edits do not change the snapshot');
+assert_true((float) $day['meals']['lunch'][0]['price_paid'] === 99.0, 'a later day price does not change the old diary entry');
 
 $updated = $diary->updateServings($userId, (int) $line['id'], '2');
 assert_true($updated['ok'], 'portion edit succeeds');
 $day = $diary->day($userId, $date);
-assert_true((float) $day['totals']['calories'] === 1080.0 && (float) $day['totals']['price_paid'] === 198.0, 'totals follow the new portion');
+assert_true((float) $day['totals']['calories'] === 1080.0 && (float) $day['totals']['price_paid'] === 198.0, 'portion edit scales the saved price, not the new day price');
 
 $removed = $diary->delete($userId, (int) $line['id']);
 assert_true($removed, 'line deleted');

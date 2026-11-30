@@ -24,15 +24,15 @@ A dish is dropped before scoring when any of these are true:
 
 ## Scoring
 
-Score each dish, then pick a small set (up to 3) whose portions sum to at most the remaining calories.
+Score each dish, then pick a small set (up to 4) whose portions sum to at most the remaining calories and budget. The cap and the goal weights live in `config/planner.php`. The default weights are protein 0.5, calories 0.3, and price 0.2.
 
 For one dish:
 
 - Protein fit: `min(protein, protein remaining) / protein remaining` when protein remaining is above 0, else 0.
 - Calorie fit: `1 − (dish calories / remaining calories)`. A dish that uses almost all remaining calories scores lower here so a side can still fit.
 - Price fit: `1 − (day price / remaining budget)` when a budget exists, else 0.5.
-- Score = `0.5 × protein fit + 0.3 × calorie fit + 0.2 × price fit`.
+- Score = `protein weight × protein fit + calorie weight × calorie fit + price weight × price fit`.
 
-The combination is the highest-scoring dish, plus the next dishes that still fit in the leftover calories and budget. Ties go to the higher protein, then the lower price, then the name.
+The combination is greedy: the highest-scoring dish, then the next dishes that still fit in the leftover calories and budget, stopping at 4. A later dish that no longer fits is skipped. Ties go to the higher protein, then the lower price, then the name.
 
 The result shows each dish, the day price, the four macros, and the leftover calories and protein. It does not save a meal. Saving stays on the diary.

@@ -54,6 +54,28 @@ final class DiaryService
     }
 
     /**
+     * Goal minus what was logged, never below zero. Null when there is no goal.
+     *
+     * @param array{calories?: float|int, protein_g?: float|int, carbs_g?: float|int, fat_g?: float|int}|null $goal
+     * @return array{calories: float, protein_g: float, carbs_g: float, fat_g: float}|null
+     */
+    public function remaining(int $userId, string $date, ?array $goal): ?array
+    {
+        if ($goal === null) {
+            return null;
+        }
+
+        $eaten = $this->totals($userId, $date);
+
+        return [
+            'calories' => round(max(0, (float) ($goal['calories'] ?? 0) - $eaten['calories']), 1),
+            'protein_g' => round(max(0, (float) ($goal['protein_g'] ?? 0) - $eaten['protein_g']), 1),
+            'carbs_g' => round(max(0, (float) ($goal['carbs_g'] ?? 0) - $eaten['carbs_g']), 1),
+            'fat_g' => round(max(0, (float) ($goal['fat_g'] ?? 0) - $eaten['fat_g']), 1),
+        ];
+    }
+
+    /**
      * Copy the menu's name, kcal, macros, and day price onto the log line.
      *
      * @return array{ok: bool, error: string, id: int}

@@ -22,8 +22,15 @@ $amount = static function (float $value): string {
 
     return rtrim(rtrim($formatted, '0'), '.');
 };
-$kcalLeft = $goal === null ? null : max(0, (float) $goal['calories'] - (float) $eaten['calories']);
-$proteinLeft = $goal === null ? null : max(0, (float) $goal['protein_g'] - (float) $eaten['protein_g']);
+$remaining = is_array($remaining ?? null) ? $remaining : null;
+$leftByLabel = [
+    'Energy' => $remaining === null ? null : (float) $remaining['calories'],
+    'Protein' => $remaining === null ? null : (float) $remaining['protein_g'],
+    'Carbs' => $remaining === null ? null : (float) $remaining['carbs_g'],
+    'Fat' => $remaining === null ? null : (float) $remaining['fat_g'],
+];
+$kcalLeft = $leftByLabel['Energy'];
+$proteinLeft = $leftByLabel['Protein'];
 ?>
 <section class="hero">
     <div class="hero__copy">
@@ -53,7 +60,7 @@ $proteinLeft = $goal === null ? null : max(0, (float) $goal['protein_g'] - (floa
         <?php foreach ($targets as $label => $target): ?>
             <?php
             $had = $eatenByLabel[$label];
-            $left = $target === null ? null : max(0, $target - $had);
+            $left = $leftByLabel[$label];
             $width = $target === null || $target <= 0 ? 0 : (int) min(100, round($had / $target * 100));
             ?>
             <article class="macro">

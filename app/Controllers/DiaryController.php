@@ -61,9 +61,11 @@ final class DiaryController
     {
         $user = AuthService::user();
         $userId = (int) ($user['id'] ?? 0);
-        $diary = DiaryService::make()->day($userId, $date);
+        $diaryService = DiaryService::make();
+        $diary = $diaryService->day($userId, $date);
         $menu = MenuService::make()->studentMenu($date, $userId, null, false);
         $goal = GoalRepository::make()->latest($userId);
+        $remaining = $diaryService->remaining($userId, $date, $goal);
         $day = new DateTimeImmutable($date);
 
         View::render('diary.php', [
@@ -77,6 +79,7 @@ final class DiaryController
             'menuItems' => $menu['items'],
             'menuPublished' => $menu['published'],
             'goal' => $goal,
+            'remaining' => $remaining,
             'servings' => DiaryService::SERVINGS,
         ]);
     }
