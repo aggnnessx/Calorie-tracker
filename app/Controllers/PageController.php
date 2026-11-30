@@ -9,6 +9,7 @@ use App\Repositories\GoalRepository;
 use App\Repositories\MenuRepository;
 use App\Repositories\ProfileRepository;
 use App\Services\AuthService;
+use App\Services\DiaryService;
 use App\Services\MenuService;
 
 final class PageController
@@ -31,8 +32,10 @@ final class PageController
         );
 
         $goal = null;
+        $eaten = ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0, 'price_paid' => 0.0];
         if ($user !== null) {
             $goal = GoalRepository::make()->latest((int) $user['id']);
+            $eaten = DiaryService::make()->totals((int) $user['id'], $date);
         }
 
         View::render('home.php', [
@@ -45,6 +48,7 @@ final class PageController
             'categories' => MenuRepository::make()->categories(),
             'signedIn' => $user !== null,
             'goal' => $goal,
+            'eaten' => $eaten,
         ]);
     }
 
@@ -86,16 +90,6 @@ final class PageController
             'menuDate' => $date,
             'dayPrice' => $published['price'] ?? null,
             'warning' => $warning,
-        ]);
-    }
-
-    public function diary(): void
-    {
-        View::render('placeholder.php', [
-            'title' => 'Diary',
-            'currentNav' => 'diary',
-            'heading' => 'Food diary',
-            'message' => 'Breakfast, lunch, dinner, and snacks for the selected day will be logged here.',
         ]);
     }
 
