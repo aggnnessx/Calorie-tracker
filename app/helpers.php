@@ -50,6 +50,45 @@ function redirect(string $path, int $status = 302): never
     exit;
 }
 
+/**
+ * JSON request body, read once and reused.
+ *
+ * @return array<string, mixed>
+ */
+function json_body(): array
+{
+    static $done = false;
+    static $parsed = [];
+    if ($done) {
+        return $parsed;
+    }
+    $done = true;
+
+    $type = (string) ($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
+    if (!str_contains($type, 'application/json')) {
+        return $parsed;
+    }
+
+    $raw = file_get_contents('php://input');
+    if (!is_string($raw) || $raw === '') {
+        return $parsed;
+    }
+
+    $data = json_decode($raw, true);
+    $parsed = is_array($data) ? $data : [];
+
+    return $parsed;
+}
+
+/** Send a JSON response and stop. */
+function json_response(array $payload, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 /** Path used for routing, with the folder prefix removed. */
 function app_request_path(): string
 {

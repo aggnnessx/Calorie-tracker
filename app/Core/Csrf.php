@@ -20,18 +20,19 @@ final class Csrf
     public static function check(?string $token = null): bool
     {
         Session::start();
-        $token ??= isset($_POST['_csrf']) ? (string) $_POST['_csrf'] : '';
+        $token ??= self::requestToken();
         $expected = $_SESSION['_csrf'] ?? '';
 
         return is_string($expected)
             && $expected !== ''
+            && is_string($token)
             && hash_equals($expected, $token);
     }
 
     public static function verify(): void
     {
         $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
-        if ($method !== 'POST') {
+        if (in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
             return;
         }
 
@@ -39,8 +40,28 @@ final class Csrf
             return;
         }
 
+        if (str_starts_with(app_request_path(), '/api/')) {
+            json_response([
+                'ok' => false,
+                'error' => 'Your form expired. Refresh the page and try again.',
+            ], 419);
+        }
+
         http_response_code(419);
         Session::flash('error', 'Your form expired. Refresh the page and try again.');
         redirect(app_request_path());
+    }
+
+    private static function requestToken(): string
+    {
+        if (isset($_POST['_csrf'])) {
+            return (string) $_POST['_csrf'];
+        }
+        if (isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
+            return (string) $_SERVER['HTTP_X_CSRF_TOKEN'];
+        }
+        $body = json_body();
+
+        return isset($body['_csrf']) ? (string) $body['_csrf'] : '';
     }
 }

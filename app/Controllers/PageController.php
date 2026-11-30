@@ -32,10 +32,13 @@ final class PageController
         );
 
         $goal = null;
+        $remaining = null;
         $eaten = ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0, 'price_paid' => 0.0];
         if ($user !== null) {
+            $diary = DiaryService::make();
             $goal = GoalRepository::make()->latest((int) $user['id']);
-            $eaten = DiaryService::make()->totals((int) $user['id'], $date);
+            $eaten = $diary->totals((int) $user['id'], $date);
+            $remaining = $diary->remaining((int) $user['id'], $date, $goal);
         }
 
         View::render('home.php', [
@@ -49,6 +52,7 @@ final class PageController
             'signedIn' => $user !== null,
             'goal' => $goal,
             'eaten' => $eaten,
+            'remaining' => $remaining,
         ]);
     }
 

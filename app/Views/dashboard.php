@@ -12,11 +12,12 @@ $amount = static function (float $value): string {
 
     return rtrim(rtrim($formatted, '0'), '.');
 };
+$remaining = is_array($remaining ?? null) ? $remaining : null;
 $rows = [
-    'Energy' => [(float) $eaten['calories'], $hasGoal ? (float) $goal['calories'] : null, 'kcal'],
-    'Protein' => [(float) $eaten['protein_g'], $hasGoal ? (float) $goal['protein_g'] : null, 'g'],
-    'Carbs' => [(float) $eaten['carbs_g'], $hasGoal ? (float) $goal['carbs_g'] : null, 'g'],
-    'Fat' => [(float) $eaten['fat_g'], $hasGoal ? (float) $goal['fat_g'] : null, 'g'],
+    'Energy' => [(float) $eaten['calories'], $hasGoal ? (float) $goal['calories'] : null, 'kcal', $remaining === null ? null : (float) $remaining['calories']],
+    'Protein' => [(float) $eaten['protein_g'], $hasGoal ? (float) $goal['protein_g'] : null, 'g', $remaining === null ? null : (float) $remaining['protein_g']],
+    'Carbs' => [(float) $eaten['carbs_g'], $hasGoal ? (float) $goal['carbs_g'] : null, 'g', $remaining === null ? null : (float) $remaining['carbs_g']],
+    'Fat' => [(float) $eaten['fat_g'], $hasGoal ? (float) $goal['fat_g'] : null, 'g', $remaining === null ? null : (float) $remaining['fat_g']],
 ];
 ?>
 <section class="hero">
@@ -49,8 +50,7 @@ $rows = [
 <section class="stack" aria-labelledby="today-eaten">
     <h2 id="today-eaten" class="card__title">Eaten / goal / remaining</h2>
     <div class="macros">
-        <?php foreach ($rows as $label => [$had, $target, $unit]): ?>
-            <?php $left = $target === null ? null : max(0, $target - $had); ?>
+        <?php foreach ($rows as $label => [$had, $target, $unit, $left]): ?>
             <article class="macro">
                 <span class="macro__label"><?= e($label) ?></span>
                 <span class="macro__value"><?= e($amount($had)) ?><?= $unit === 'g' ? ' g' : '' ?></span>
