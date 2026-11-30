@@ -36,3 +36,5 @@ For one dish:
 The combination is greedy: the highest-scoring dish, then the next dishes that still fit in the leftover calories and budget, stopping at 4. A later dish that no longer fits is skipped. Ties go to the higher protein, then the lower price, then the name.
 
 The result shows each dish, the day price, the four macros, and the leftover calories and protein. It does not save a meal. Saving stays on the diary.
+
+`POST /api/planner/generate` returns up to three different plates for the signed-in student. Each plate has its dishes, total calories, protein, carbs, fat, price, and a short reason. A blank budget means no limit. The endpoint explains four empty cases instead of inventing a plate: no published menu, no calorie target, no calories left (remaining calories are 0 or less), and a budget that is lower than every dish that would otherwise fit.

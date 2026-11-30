@@ -1433,3 +1433,179 @@ dialog.add-dialog::backdrop {
         grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
     }
 }
+
+/* Dashboard */
+
+.quick-meals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.dashboard-grid {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.dashboard-grid .macros {
+    grid-template-columns: 1fr;
+}
+
+.ring-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 18px;
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: 22px;
+}
+
+.ring-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+}
+
+.ring {
+    width: 140px;
+    height: 140px;
+    display: block;
+}
+
+.ring__track,
+.ring__value {
+    fill: none;
+    stroke-width: 10;
+}
+
+.ring__track {
+    stroke: rgba(31, 20, 15, 0.08);
+}
+
+.ring__value {
+    stroke: var(--color-primary);
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 60px 60px;
+}
+
+.ring__label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--color-text);
+}
+
+.ring-card__value {
+    margin: 4px 0 8px;
+    font-family: var(--font-heading);
+    font-size: clamp(2.4rem, 4vw, 3.4rem);
+    line-height: 0.9;
+    color: var(--color-text);
+    white-space: nowrap;
+}
+
+.ring-card .card__text {
+    margin: 0;
+}
+
+.day-meal__list {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+}
+
+.day-meal__list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.day-meal__name {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--color-text);
+}
+
+.day-meal .card__title {
+    font-size: 2rem;
+}
+
+.plan-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+    margin-top: var(--space-3);
+}
+
+.plan-form .form__field {
+    min-width: min(100%, 14rem);
+    margin: 0;
+}
+
+.plan-results {
+    display: grid;
+    gap: 12px;
+    margin-top: var(--space-3);
+}
+
+.plan-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    background: var(--color-surface-2);
+    color: var(--color-text);
+}
+
+.plan-card__reason {
+    margin: 0 0 8px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--color-text);
+}
+
+.plan-card__items {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--color-text);
+}
+
+.plan-card__totals {
+    margin: 10px 0 0;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+@media (min-width: 900px) {
+    .dashboard-grid {
+        grid-template-columns: minmax(24rem, 1.55fr) 1fr 1fr 1fr;
+        align-items: stretch;
+    }
+
+    .dashboard-grid .macros {
+        display: contents;
+    }
+}
+
+@media (max-width: 640px) {
+    .ring-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+    }
+}
