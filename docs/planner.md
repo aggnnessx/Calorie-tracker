@@ -37,4 +37,6 @@ The combination is greedy: the highest-scoring dish, then the next dishes that s
 
 The result shows each dish, the day price, the four macros, and the leftover calories and protein. It does not save a meal. Saving stays on the diary.
 
-`POST /api/planner/generate` returns up to three different plates for the signed-in student. Each plate has its dishes, total calories, protein, carbs, fat, price, and a short reason. A blank budget means no limit. The endpoint explains four empty cases instead of inventing a plate: no published menu, no calorie target, no calories left (remaining calories are 0 or less), and a budget that is lower than every dish that would otherwise fit.
+`POST /api/planner/generate` returns three plates when the menu can fill them: best match (the weighted score), cheapest (lowest day price first), and highest protein. Each plate has its dishes, total calories, protein, carbs, fat, price, and a short reason. A blank budget means no limit. The endpoint explains four empty cases instead of inventing a plate: no published menu, no calorie target, no calories left (remaining calories are 0 or less), and a budget that is lower than every dish that would otherwise fit.
+
+`POST /api/planner/log` writes every dish on a chosen plate into one diary meal. It checks again that each dish is still on the published menu, and it saves the whole plate in one transaction.

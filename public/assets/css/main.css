@@ -1571,12 +1571,26 @@ dialog.add-dialog::backdrop {
     color: var(--color-text);
 }
 
+.plan-card__title {
+    margin: 0 0 6px;
+    font-size: 2rem;
+    color: var(--color-text);
+}
+
 .plan-card__reason {
     margin: 0 0 8px;
     font-family: var(--font-serif);
     font-style: italic;
     font-size: 1.15rem;
     color: var(--color-text);
+}
+
+.plan-card .btn {
+    margin-top: 14px;
+}
+
+.planner-status.is-error {
+    color: var(--color-danger);
 }
 
 .plan-card__items {

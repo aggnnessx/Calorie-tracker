@@ -124,6 +124,30 @@ final class PlannerService
             return strcmp((string) ($a['name'] ?? ''), (string) ($b['name'] ?? ''));
         });
 
+        return $this->take($eligible, $limits);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $foods
+     * @param array{allergen_ids?: list<int>, remaining_calories?: float|int, remaining_protein?: float|int, remaining_budget?: float|int|null} $limits
+     * @param callable(array<string, mixed>, array<string, mixed>): int $compare
+     * @return array{items: list<array<string, mixed>>, totals: array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price: float}, leftover: array{calories: float, protein_g: float, budget: float|null}}
+     */
+    private function pack(array $foods, array $limits, callable $compare): array
+    {
+        $ranked = $foods;
+        usort($ranked, $compare);
+
+        return $this->take($ranked, $limits);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $ranked
+     * @param array{remaining_calories?: float|int, remaining_protein?: float|int, remaining_budget?: float|int|null} $limits
+     * @return array{items: list<array<string, mixed>>, totals: array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price: float}, leftover: array{calories: float, protein_g: float, budget: float|null}}
+     */
+    private function take(array $ranked, array $limits): array
+    {
         $leftCalories = (float) ($limits['remaining_calories'] ?? 0);
         $leftProtein = (float) ($limits['remaining_protein'] ?? 0);
         $hasBudget = array_key_exists('remaining_budget', $limits) && $limits['remaining_budget'] !== null;
@@ -135,7 +159,7 @@ final class PlannerService
         $usedFat = 0.0;
         $usedPrice = 0.0;
 
-        foreach ($eligible as $food) {
+        foreach ($ranked as $food) {
             if (count($picked) >= $this->config['max_items']) {
                 break;
             }
@@ -211,7 +235,79 @@ final class PlannerService
             return ['message' => self::BUDGET_LOW, 'results' => []];
         }
 
-        return ['message' => '', 'results' => $this->suggest($foods, $limits, 3)];
+        return ['message' => '', 'results' => $this->varieties($foods, $limits)];
+    }
+
+    /**
+     * Three plates: the weighted best match, the cheapest fit, and the highest protein.
+     *
+     * @param list<array<string, mixed>> $foods
+     * @param array{allergen_ids?: list<int>, remaining_calories?: float|int, remaining_protein?: float|int, remaining_budget?: float|int|null} $limits
+     * @return list<array{kind: string, title: string, reason: string, items: list<array<string, mixed>>, totals: array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price: float}}>
+     */
+    public function varieties(array $foods, array $limits): array
+    {
+        $eligible = $this->filter($foods, $limits);
+        $plans = [
+            [
+                'kind' => 'best',
+                'title' => 'Best match',
+                'detail' => 'Best match for the protein, calories, and price you have left.',
+                'plate' => $this->combine($foods, $limits),
+            ],
+            [
+                'kind' => 'cheapest',
+                'title' => 'Cheapest',
+                'detail' => 'Lowest price that still fits your calories and budget.',
+                'plate' => $this->pack($eligible, $limits, function (array $a, array $b): int {
+                    $byPrice = ((float) ($a['price'] ?? 0)) <=> ((float) ($b['price'] ?? 0));
+                    if ($byPrice !== 0) {
+                        return $byPrice;
+                    }
+                    $byProtein = ((float) ($b['protein_g'] ?? 0)) <=> ((float) ($a['protein_g'] ?? 0));
+                    if ($byProtein !== 0) {
+                        return $byProtein;
+                    }
+
+                    return strcmp((string) ($a['name'] ?? ''), (string) ($b['name'] ?? ''));
+                }),
+            ],
+            [
+                'kind' => 'protein',
+                'title' => 'Highest protein',
+                'detail' => 'The most protein that still fits your calories and budget.',
+                'plate' => $this->pack($eligible, $limits, function (array $a, array $b): int {
+                    $byProtein = ((float) ($b['protein_g'] ?? 0)) <=> ((float) ($a['protein_g'] ?? 0));
+                    if ($byProtein !== 0) {
+                        return $byProtein;
+                    }
+                    $byCalories = ((float) ($a['calories'] ?? 0)) <=> ((float) ($b['calories'] ?? 0));
+                    if ($byCalories !== 0) {
+                        return $byCalories;
+                    }
+
+                    return strcmp((string) ($a['name'] ?? ''), (string) ($b['name'] ?? ''));
+                }),
+            ],
+        ];
+
+        $results = [];
+        foreach ($plans as $plan) {
+            if ($plan['plate']['items'] === []) {
+                continue;
+            }
+            $presented = $this->presentPlate($plan['plate']);
+            $names = array_map(static fn (array $item): string => (string) $item['name'], $presented['items']);
+            $results[] = [
+                'kind' => $plan['kind'],
+                'title' => $plan['title'],
+                'reason' => $plan['title'] . '. ' . $this->joinNames($names) . '. ' . $plan['detail'],
+                'items' => $presented['items'],
+                'totals' => $presented['totals'],
+            ];
+        }
+
+        return $results;
     }
 
     /**

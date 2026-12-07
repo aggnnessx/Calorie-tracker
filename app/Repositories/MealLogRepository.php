@@ -13,6 +13,11 @@ final class MealLogRepository
     {
     }
 
+    public function pdo(): PDO
+    {
+        return $this->pdo;
+    }
+
     public static function make(): self
     {
         try {
