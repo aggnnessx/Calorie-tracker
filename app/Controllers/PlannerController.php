@@ -35,20 +35,26 @@ final class PlannerController
                 'results' => [],
             ], 422);
         }
+        $calories = $this->calories($input['calories'] ?? null);
+        if ($calories === false) {
+            json_response([
+                'ok' => false,
+                'error' => 'Enter the calories you still have left.',
+                'message' => 'Enter the calories you still have left.',
+                'results' => [],
+            ], 422);
+        }
 
         $goal = GoalRepository::make()->latest($userId);
         $menu = MenuService::make()->studentMenu($date, $userId, null, false);
+        $diary = DiaryService::make();
+        $remaining = $goal === null ? null : $diary->remaining($userId, $date, $goal);
         $limits = [
             'allergen_ids' => ProfileRepository::make()->allergenIds($userId),
-            'remaining_calories' => 0,
-            'remaining_protein' => 0,
+            'remaining_calories' => $calories ?? ($remaining['calories'] ?? 0),
+            'remaining_protein' => $remaining['protein_g'] ?? 0,
             'remaining_budget' => $budget,
         ];
-        if ($goal !== null) {
-            $remaining = DiaryService::make()->remaining($userId, $date, $goal);
-            $limits['remaining_calories'] = $remaining['calories'] ?? 0;
-            $limits['remaining_protein'] = $remaining['protein_g'] ?? 0;
-        }
 
         $foods = [];
         foreach ($menu['items'] as $item) {
@@ -89,5 +95,61 @@ final class PlannerController
         }
 
         return round((float) $value, 2);
+    }
+
+    /** @return float|null|false null means use what the diary still has left */
+    private function calories(mixed $value): float|null|false
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_numeric($value) || (float) $value < 0) {
+            return false;
+        }
+
+        return round((float) $value, 1);
+    }
+
+    public function log(): void
+    {
+        $user = AuthService::user();
+        if ($user === null) {
+            json_response(['ok' => false, 'error' => 'Sign in to log a meal.', 'message' => '', 'ids' => []], 401);
+        }
+
+        $input = json_body();
+        if ($input === []) {
+            $input = $_POST;
+        }
+        $userId = (int) $user['id'];
+        $date = MenuService::normalizeDate((string) ($input['date'] ?? '')) ?? date('Y-m-d');
+        $mealType = (string) ($input['meal_type'] ?? '');
+        $foodIds = $input['food_ids'] ?? [];
+        if (!is_array($foodIds)) {
+            $foodIds = [];
+        }
+
+        $diary = DiaryService::make();
+        $result = $diary->addPlate($userId, $date, $mealType, $foodIds);
+        $goal = GoalRepository::make()->latest($userId);
+        if (!$result['ok']) {
+            json_response([
+                'ok' => false,
+                'error' => $result['error'],
+                'message' => $result['error'],
+                'ids' => [],
+                'totals' => $diary->totals($userId, $date),
+                'remaining' => $diary->remaining($userId, $date, $goal),
+            ], 422);
+        }
+
+        json_response([
+            'ok' => true,
+            'error' => '',
+            'message' => 'Logged to your diary.',
+            'ids' => $result['ids'],
+            'totals' => $diary->totals($userId, $date),
+            'remaining' => $diary->remaining($userId, $date, $goal),
+        ]);
     }
 }

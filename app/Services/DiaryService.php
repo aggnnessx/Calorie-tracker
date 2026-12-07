@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Repositories\MealLogRepository;
 use App\Repositories\MenuRepository;
+use Throwable;
 
 final class DiaryService
 {
@@ -109,6 +110,62 @@ final class DiaryService
         ]);
 
         return ['ok' => true, 'error' => '', 'id' => $id];
+    }
+
+    /**
+     * Save every dish on a plate into one meal. Availability is checked again
+     * for each dish, and a failure rolls the whole plate back.
+     *
+     * @param list<int|string> $foodIds
+     * @return array{ok: bool, error: string, ids: list<int>}
+     */
+    public function addPlate(int $userId, string $date, string $mealType, array $foodIds): array
+    {
+        if (!in_array($mealType, self::MEALS, true)) {
+            return ['ok' => false, 'error' => 'Choose breakfast, lunch, dinner, or a snack.', 'ids' => []];
+        }
+
+        $ids = [];
+        foreach ($foodIds as $foodId) {
+            $id = (int) $foodId;
+            if ($id > 0 && !in_array($id, $ids, true)) {
+                $ids[] = $id;
+            }
+        }
+        if ($ids === []) {
+            return ['ok' => false, 'error' => 'Choose a plate to log.', 'ids' => []];
+        }
+
+        $pdo = $this->logs->pdo();
+        $pdo->beginTransaction();
+        try {
+            $saved = [];
+            foreach ($ids as $foodId) {
+                $detail = $this->menus->food($foodId);
+                $name = is_array($detail) ? (string) $detail['name'] : 'That dish';
+                $published = $this->menus->publishedFood($date, $foodId);
+                if ($detail === null || $published === null) {
+                    $pdo->rollBack();
+
+                    return ['ok' => false, 'error' => $name . ' is no longer on the published menu.', 'ids' => []];
+                }
+                $result = $this->add($userId, $date, $mealType, $foodId, '1.00');
+                if (!$result['ok']) {
+                    $pdo->rollBack();
+
+                    return ['ok' => false, 'error' => $result['error'], 'ids' => []];
+                }
+                $saved[] = $result['id'];
+            }
+            $pdo->commit();
+
+            return ['ok' => true, 'error' => '', 'ids' => $saved];
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /** @return array{ok: bool, error: string} */
