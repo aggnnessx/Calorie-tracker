@@ -24,6 +24,7 @@ $old = $old ?? ['email' => ''];
                     type="email"
                     inputmode="email"
                     autocomplete="email"
+                    maxlength="190"
                     value="<?= e($old['email'] ?? '') ?>"
                     required
                 >
@@ -40,6 +41,7 @@ $old = $old ?? ['email' => ''];
                     name="password"
                     type="password"
                     autocomplete="current-password"
+                    maxlength="200"
                     required
                 >
                 <?php if (isset($errors['password'])): ?>

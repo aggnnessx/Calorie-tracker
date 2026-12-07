@@ -47,13 +47,21 @@ final class PlannerController
             $input = $_POST;
         }
         $userId = (int) $user['id'];
-        $date = MenuService::normalizeDate((string) ($input['date'] ?? '')) ?? date('Y-m-d');
+        $date = $this->date($input['date'] ?? null);
+        if ($date === false) {
+            json_response([
+                'ok' => false,
+                'error' => 'Pick a real date.',
+                'message' => 'Pick a real date.',
+                'results' => [],
+            ], 422);
+        }
         $budget = $this->budget($input['budget'] ?? null);
         if ($budget === false) {
             json_response([
                 'ok' => false,
-                'error' => 'Enter a budget of 0 or more, or leave it blank.',
-                'message' => 'Enter a budget of 0 or more, or leave it blank.',
+                'error' => 'Enter a budget between 0 and 100000, or leave it blank.',
+                'message' => 'Enter a budget between 0 and 100000, or leave it blank.',
                 'results' => [],
             ], 422);
         }
@@ -61,8 +69,8 @@ final class PlannerController
         if ($calories === false) {
             json_response([
                 'ok' => false,
-                'error' => 'Enter the calories you still have left.',
-                'message' => 'Enter the calories you still have left.',
+                'error' => 'Enter calories between 0 and 20000.',
+                'message' => 'Enter calories between 0 and 20000.',
                 'results' => [],
             ], 422);
         }
@@ -112,11 +120,22 @@ final class PlannerController
         if ($value === null || $value === '') {
             return null;
         }
-        if (!is_numeric($value) || (float) $value < 0) {
+        if (!is_numeric($value) || (float) $value < 0 || (float) $value > 100000) {
             return false;
         }
 
         return round((float) $value, 2);
+    }
+
+    /** @return string|false */
+    private function date(mixed $value): string|false
+    {
+        $raw = trim((string) ($value ?? ''));
+        if ($raw === '') {
+            return date('Y-m-d');
+        }
+
+        return MenuService::normalizeDate($raw) ?? false;
     }
 
     /** @return float|null|false null means use what the diary still has left */
@@ -125,7 +144,7 @@ final class PlannerController
         if ($value === null || $value === '') {
             return null;
         }
-        if (!is_numeric($value) || (float) $value < 0) {
+        if (!is_numeric($value) || (float) $value < 0 || (float) $value > 20000) {
             return false;
         }
 
@@ -144,7 +163,15 @@ final class PlannerController
             $input = $_POST;
         }
         $userId = (int) $user['id'];
-        $date = MenuService::normalizeDate((string) ($input['date'] ?? '')) ?? date('Y-m-d');
+        $date = $this->date($input['date'] ?? null);
+        if ($date === false) {
+            json_response([
+                'ok' => false,
+                'error' => 'Pick a real date.',
+                'message' => 'Pick a real date.',
+                'ids' => [],
+            ], 422);
+        }
         $mealType = (string) ($input['meal_type'] ?? '');
         $foodIds = $input['food_ids'] ?? [];
         if (!is_array($foodIds)) {
