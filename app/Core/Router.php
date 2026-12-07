@@ -31,11 +31,14 @@ final class Router
 
         if ($handler === null) {
             http_response_code(404);
-            View::render('placeholder.php', [
-                'title' => 'Not found',
+            View::render('errors/status.php', [
+                'title' => 'Page not found',
                 'currentNav' => '',
+                'code' => '404',
                 'heading' => 'Page not found',
-                'message' => 'That address is not part of the app yet.',
+                'message' => 'That address is not part of the tracker.',
+                'link' => '/',
+                'linkLabel' => 'Back to the menu',
             ]);
             return;
         }

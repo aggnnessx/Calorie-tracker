@@ -18,11 +18,14 @@ final class AdminMiddleware
         }
 
         http_response_code(403);
-        View::render('placeholder.php', [
+        View::render('errors/status.php', [
             'title' => 'Admins only',
             'currentNav' => '',
+            'code' => '403',
             'heading' => 'Admins only',
             'message' => 'This screen is for cafeteria staff.',
+            'link' => '/dashboard',
+            'linkLabel' => 'Back to your dashboard',
         ]);
         exit;
     }

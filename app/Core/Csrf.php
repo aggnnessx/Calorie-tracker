@@ -48,8 +48,16 @@ final class Csrf
         }
 
         http_response_code(419);
-        Session::flash('error', 'Your form expired. Refresh the page and try again.');
-        redirect(self::safeReturnPath());
+        View::render('errors/status.php', [
+            'title' => 'Form expired',
+            'currentNav' => '',
+            'code' => '419',
+            'heading' => 'Form expired',
+            'message' => 'The form expired. Refresh the page and try again.',
+            'link' => self::safeReturnPath(),
+            'linkLabel' => 'Go back',
+        ]);
+        exit;
     }
 
     /**
