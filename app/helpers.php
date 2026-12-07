@@ -46,6 +46,7 @@ function csrf_field(): string
 /** Send the browser to another app path and stop. */
 function redirect(string $path, int $status = 302): never
 {
+    $path = str_replace(["\r", "\n", "\0"], '', $path);
     header('Location: ' . url($path), true, $status);
     exit;
 }

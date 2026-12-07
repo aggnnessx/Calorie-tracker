@@ -35,15 +35,22 @@ final class FoodRepository
                 JOIN food_categories c ON c.id = f.category_id';
         $params = [];
         if ($query !== '') {
-            $sql .= ' WHERE f.name LIKE :q_name OR f.description LIKE :q_desc';
-            $params['q_name'] = '%' . $query . '%';
-            $params['q_desc'] = '%' . $query . '%';
+            $sql .= " WHERE f.name LIKE :q_name ESCAPE '\\\\' OR f.description LIKE :q_desc ESCAPE '\\\\'";
+            $like = '%' . self::likeLiteral($query) . '%';
+            $params['q_name'] = $like;
+            $params['q_desc'] = $like;
         }
         $sql .= ' ORDER BY f.name LIMIT 100';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
 
         return $stmt->fetchAll();
+    }
+
+    /** Treat % and _ as letters so a search for them is not "match everything". */
+    public static function likeLiteral(string $value): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
     }
 
     /** @return array<string, mixed>|null */
