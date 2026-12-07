@@ -70,7 +70,7 @@ $macros = [
         <div class="hero__actions">
             <a class="btn btn--primary" href="<?= e(url('/diary')) ?>">Log a meal</a>
             <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Today’s menu</a>
-            <a class="btn btn--ghost" href="#planner">Plan a plate</a>
+            <a class="btn btn--ghost" href="<?= e(url('/planner')) ?>">Plan a plate</a>
         </div>
         <div class="quick-meals">
             <?php foreach ($mealLabels as $mealKey => $mealLabel): ?>
@@ -178,25 +178,6 @@ $macros = [
 <section class="card" id="planner">
     <p class="eyebrow">Planner</p>
     <h2 class="card__title">A plate for what’s left</h2>
-    <p class="card__text">Up to three combinations from today’s published menu. A blank budget means no limit.</p>
-    <form class="plan-form" id="plan-form" action="<?= e(url('/api/planner/generate')) ?>" method="post">
-        <?= csrf_field() ?>
-        <input type="hidden" name="date" value="<?= e($today) ?>">
-        <div class="form__field">
-            <label class="form__label" for="plan-budget">Budget left (som)</label>
-            <input class="form__input" id="plan-budget" name="budget" type="number" min="0" step="1" placeholder="No limit">
-        </div>
-        <button class="btn btn--primary" type="submit">Plan a plate</button>
-    </form>
-    <div id="plan-results" class="plan-results">
-        <p class="card__text" id="plan-empty">Plan a plate when you want ideas. If the menu is missing, the budget is too low, or no calories are left, the reason shows here.</p>
-    </div>
+    <p class="card__text">See a best match, a cheaper plate, and the highest protein, then log one of them.</p>
+    <a class="btn btn--primary" href="<?= e(url('/planner')) ?>">Open the planner</a>
 </section>
-<script>
-window.dashboardApi = <?= json_encode([
-    'csrf' => \App\Core\Csrf::token(),
-    'url' => url('/api/planner/generate'),
-    'date' => $today,
-], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
-</script>
-<script src="<?= e(url('/assets/js/dashboard.js')) ?>"></script>

@@ -49,6 +49,7 @@ $router->post('/diary/delete', OnboardingMiddleware::wrap([$diary, 'delete']));
 $router->post('/api/diary/items', OnboardingMiddleware::wrap([$diaryApi, 'create']));
 $router->post('/api/diary/items/update', OnboardingMiddleware::wrap([$diaryApi, 'update']));
 $router->post('/api/diary/items/delete', OnboardingMiddleware::wrap([$diaryApi, 'delete']));
+$router->get('/planner', OnboardingMiddleware::wrap([$planner, 'show']));
 $router->post('/api/planner/generate', OnboardingMiddleware::wrap([$planner, 'generate']));
 $router->post('/api/planner/log', OnboardingMiddleware::wrap([$planner, 'log']));
 $router->get('/goals', OnboardingMiddleware::wrap([$pages, 'goals']));

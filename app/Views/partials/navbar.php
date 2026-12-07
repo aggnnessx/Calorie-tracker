@@ -10,6 +10,7 @@ $user = \App\Services\AuthService::user();
 $links = [
     'menu' => ['label' => 'Menu', 'href' => url('/')],
     'diary' => ['label' => 'Diary', 'href' => url('/diary')],
+    'planner' => ['label' => 'Planner', 'href' => url('/planner')],
     'goals' => ['label' => 'Goals', 'href' => url('/goals')],
     'weight' => ['label' => 'Weight', 'href' => url('/weight')],
 ];

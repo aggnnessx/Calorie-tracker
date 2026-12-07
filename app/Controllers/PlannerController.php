@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\View;
 use App\Repositories\GoalRepository;
 use App\Repositories\ProfileRepository;
 use App\Services\AuthService;
@@ -13,6 +14,27 @@ use App\Services\PlannerService;
 
 final class PlannerController
 {
+    public function show(): void
+    {
+        $user = AuthService::user();
+        $userId = (int) ($user['id'] ?? 0);
+        $goal = GoalRepository::make()->latest($userId);
+        $today = date('Y-m-d');
+        $remaining = DiaryService::make()->remaining($userId, $today, $goal);
+        $calories = '';
+        if ($remaining !== null) {
+            $calories = rtrim(rtrim(number_format((float) $remaining['calories'], 1, '.', ''), '0'), '.');
+        }
+
+        View::render('planner.php', [
+            'title' => 'Planner',
+            'currentNav' => 'planner',
+            'today' => $today,
+            'calories' => $calories,
+            'hasGoal' => $goal !== null,
+        ]);
+    }
+
     public function generate(): void
     {
         $user = AuthService::user();
