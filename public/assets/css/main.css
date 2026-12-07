@@ -380,7 +380,7 @@ h3 {
     font-weight: 400;
     letter-spacing: -0.01em;
     color: var(--color-text);
-    line-height: 0.9;
+    line-height: 1;
 }
 
 .stat__label {
@@ -742,7 +742,7 @@ h3 {
     font-size: var(--fs-stat);
     font-weight: 400;
     letter-spacing: -0.01em;
-    line-height: 0.9;
+    line-height: 1;
     color: var(--color-text);
 }
 
@@ -938,7 +938,7 @@ h3 {
     font-size: 2.5rem;
     font-weight: 400;
     color: var(--color-text);
-    line-height: 0.9;
+    line-height: 1;
 }
 
 .combo__fit {
@@ -1509,7 +1509,7 @@ dialog.add-dialog::backdrop {
     margin: 4px 0 8px;
     font-family: var(--font-heading);
     font-size: clamp(2.4rem, 4vw, 3.4rem);
-    line-height: 0.9;
+    line-height: 1;
     color: var(--color-text);
     white-space: nowrap;
 }
