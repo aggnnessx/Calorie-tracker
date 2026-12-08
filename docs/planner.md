@@ -1,42 +1,60 @@
-# Meal planner
+# Planner algorithm
 
-One page for the next milestone. The planner suggests a combination of dishes from the published menu that fits what the student still has left to eat.
+The planner builds a plate from the published cafeteria menu. It does not invent foods, and it does not save anything until the student presses **Log this meal**.
 
-## Inputs
+## What it reads
 
-- Signed-in student, with onboarding finished.
-- Date. Default is today. Only a published menu is eligible.
-- Latest `nutrition_goals` row: calories, protein, carbs, fat.
-- Foods already logged that day. Until the diary exists, eaten is 0, so remaining equals the goal.
-- Remaining = goal − eaten, never below 0.
-- Profile allergens from `user_allergens`.
-- Optional daily budget in som. The field is on the profile form and is not stored yet, so the first version can ignore budget or treat a blank budget as “no limit”.
+- The signed-in student. Every query uses that session id.
+- A date. The page uses today.
+- The latest `nutrition_goals` row. Without one, the planner asks the student to finish the plan.
+- What the diary already stored that day. Remaining calories and protein are the goal minus what was eaten, and never below zero.
+- Allergens on `user_allergens`.
+- Optional calories and budget from the form. A blank calorie field uses the diary remaining. A blank budget means no price limit.
 
-## Filters
+## What it drops
 
-A dish is dropped before scoring when any of these are true:
+A dish is ignored when any of these are true:
 
-- It is not on the published menu for that date, or `is_available` is 0.
-- Its category was unchecked by the student.
-- It contains an allergen on the student’s profile. The menu can already hide these; the planner uses the same rule and does not offer a “show anyway” path.
-- Its day price is above the remaining budget, once a budget is stored.
-- One portion already exceeds the remaining calories. Smaller portions can be a later option. The first version uses one cafeteria portion.
+- The day’s menu is not published, or `is_available` is 0.
+- One of its allergens is on the student’s profile.
+- One cafeteria portion has more calories than the calories still left.
+- A budget was given and the day price is above that budget.
 
-## Scoring
+Ties at the boundary stay. A dish that costs exactly the budget, or uses exactly the calories left, is kept.
 
-Score each dish, then pick a small set (up to 4) whose portions sum to at most the remaining calories and budget. The cap and the goal weights live in `config/planner.php`. The default weights are protein 0.5, calories 0.3, and price 0.2.
+## How a plate is scored
+
+The weights live in `config/planner.php`. The defaults are protein 0.5, calories 0.3, and price 0.2. A plate holds at most four dishes.
 
 For one dish:
 
-- Protein fit: `min(protein, protein remaining) / protein remaining` when protein remaining is above 0, else 0.
-- Calorie fit: `1 − (dish calories / remaining calories)`. A dish that uses almost all remaining calories scores lower here so a side can still fit.
-- Price fit: `1 − (day price / remaining budget)` when a budget exists, else 0.5.
-- Score = `protein weight × protein fit + calorie weight × calorie fit + price weight × price fit`.
+- Protein fit is `min(dish protein, protein left) / protein left` when protein is still left, otherwise 0.
+- Calorie fit is `1 - (dish calories / calories left)`. A dish that uses almost every calorie scores lower here, so a side can still fit.
+- Price fit is `1 - (day price / budget)` when a budget exists, otherwise 0.5.
+- Score is `0.5 × protein fit + 0.3 × calorie fit + 0.2 × price fit`, using the configured weights.
 
-The combination is greedy: the highest-scoring dish, then the next dishes that still fit in the leftover calories and budget, stopping at 4. A later dish that no longer fits is skipped. Ties go to the higher protein, then the lower price, then the name.
+The best-match plate is greedy. Sort by score, then take the first dish that still fits the calories and budget left, and repeat until four dishes are chosen or nothing else fits. If two dishes score the same, the one with more protein wins, then the cheaper one, then the name.
 
-The result shows each dish, the day price, the four macros, and the leftover calories and protein. It does not save a meal. Saving stays on the diary.
+## The three results
 
-`POST /api/planner/generate` returns three plates when the menu can fill them: best match (the weighted score), cheapest (lowest day price first), and highest protein. Each plate has its dishes, total calories, protein, carbs, fat, price, and a short reason. A blank budget means no limit. The endpoint explains four empty cases instead of inventing a plate: no published menu, no calorie target, no calories left (remaining calories are 0 or less), and a budget that is lower than every dish that would otherwise fit.
+`POST /api/planner/generate` returns three plates when the menu can fill them:
 
-`POST /api/planner/log` writes every dish on a chosen plate into one diary meal. It checks again that each dish is still on the published menu, and it saves the whole plate in one transaction.
+| Kind | How it is built |
+|---|---|
+| Best match | The weighted score above |
+| Cheapest | Sort by day price ascending, then the same greedy fill |
+| Highest protein | Sort by protein descending, then the same greedy fill |
+
+Each plate includes the dishes, the total calories, protein, carbs, fat, and price, and a one-line reason.
+
+When nothing can be planned, `results` is empty and `message` is one of:
+
+- The cafeteria has not published a menu for this day.
+- Set a calorie target before planning a plate.
+- You have no calories left today.
+- Nothing on today’s menu fits the calories you have left.
+- Nothing on today’s menu fits the budget you have left.
+
+## Logging a plate
+
+`POST /api/planner/log` writes the chosen dish ids into one meal at one portion each. It opens a transaction, checks again that every dish is still published and available, and rolls the whole plate back if any dish fails. The diary line copies the name, calories, macros, and day price at that moment.
