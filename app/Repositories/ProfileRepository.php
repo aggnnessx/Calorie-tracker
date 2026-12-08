@@ -66,6 +66,27 @@ final class ProfileRepository
         return $value === false ? null : (float) $value;
     }
 
+    /** @return list<array{log_date: string, weight_kg: float}> */
+    public function weightHistory(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT log_date, weight_kg
+             FROM weight_logs
+             WHERE user_id = :user_id
+             ORDER BY log_date ASC, id ASC'
+        );
+        $stmt->execute(['user_id' => $userId]);
+        $rows = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $rows[] = [
+                'log_date' => (string) $row['log_date'],
+                'weight_kg' => (float) $row['weight_kg'],
+            ];
+        }
+
+        return $rows;
+    }
+
     public function saveProfile(
         int $userId,
         string $birthDate,

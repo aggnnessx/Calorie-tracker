@@ -1616,6 +1616,14 @@ dialog.add-dialog::backdrop {
     }
 }
 
+.weight-chart {
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    display: block;
+    margin-top: 8px;
+}
+
 .error-page {
     display: grid;
     gap: 12px;

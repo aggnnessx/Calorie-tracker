@@ -111,15 +111,4 @@ final class PageController
         ]);
     }
 
-    public function weight(): void
-    {
-        $user = AuthService::user();
-        $weight = $user === null ? null : ProfileRepository::make()->latestWeight((int) $user['id']);
-        View::render('weight.php', [
-            'title' => 'Weight',
-            'currentNav' => 'weight',
-            'weight' => $weight,
-        ]);
-    }
-
 }
