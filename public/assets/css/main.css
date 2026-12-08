@@ -965,6 +965,10 @@ h3 {
     min-width: 520px;
 }
 
+.table--fit {
+    min-width: 0;
+}
+
 .table th,
 .table td {
     padding: 14px 16px;
@@ -1624,7 +1628,6 @@ dialog.add-dialog::backdrop {
 
 .weight-chart {
     width: 100%;
-    max-width: 40rem;
     height: auto;
     display: block;
     margin-top: 8px;

@@ -39,7 +39,7 @@ $chart = [
 <section class="card">
     <h2 class="card__title">Numbers</h2>
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table--fit">
             <thead>
                 <tr>
                     <th>Day</th>

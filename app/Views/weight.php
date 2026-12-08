@@ -90,7 +90,7 @@ if (count($history) >= 1) {
         <p class="card__text">No weigh-ins yet.</p>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="table">
+            <table class="table table--fit">
                 <thead>
                     <tr>
                         <th>Date</th>
