@@ -14,6 +14,8 @@ mysql -u root < database/schema.sql
 mysql -u root < database/seed.sql
 ```
 
+These commands create `uca_nutrition`. If that database is already on the machine, drop it before you run them again.
+
 `config/database.php` uses host `127.0.0.1`, database `uca_nutrition`, user `root`, and an empty password. Change that file if your MySQL user is different.
 
 3. Serve the `public` folder. The front controller is `public/index.php`.
@@ -45,3 +47,5 @@ Nargiza is allergic to milk. Her maintenance target is 2147 kcal at 62 kg.
 - [HTTP API](docs/api.md)
 - [Planner algorithm](docs/planner.md)
 - [Security checklist](docs/security-review.md)
+- [Version 1.0](docs/release.md)
+- [Demo script](docs/demo.md)
