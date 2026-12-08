@@ -113,7 +113,8 @@ final class ProfileController
             ->required('activity_level', 'Activity')
             ->enum('activity_level', self::ACTIVITIES)
             ->required('fitness_goal', 'Goal')
-            ->enum('fitness_goal', self::GOALS);
+            ->enum('fitness_goal', self::GOALS)
+            ->range('daily_budget', 0, 5000);
 
         $today = date('Y-m-d');
         $age = null;

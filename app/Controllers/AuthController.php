@@ -69,6 +69,7 @@ final class AuthController
             || str_starts_with($path, '//')
             || str_contains($path, '\\')
             || str_contains($path, ':')
+            || preg_match('/[\r\n\0]/', $path) === 1
         ) {
             return '/dashboard';
         }

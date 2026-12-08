@@ -29,7 +29,7 @@ $action = $foodId === null ? 'Add food' : 'Edit food';
     <div class="form">
         <div class="form__field">
             <label class="form__label" for="name">Name</label>
-            <input class="form__input" id="name" name="name" required value="<?= e((string) ($old['name'] ?? '')) ?>">
+            <input class="form__input" id="name" name="name" maxlength="120" required value="<?= e((string) ($old['name'] ?? '')) ?>">
             <?php if (!empty($errors['name'])): ?><p class="form__error"><?= e($errors['name']) ?></p><?php endif; ?>
         </div>
         <div class="form__row">
@@ -45,7 +45,7 @@ $action = $foodId === null ? 'Add food' : 'Edit food';
             </div>
             <div class="form__field">
                 <label class="form__label" for="portion_label">Portion</label>
-                <input class="form__input" id="portion_label" name="portion_label" required value="<?= e((string) ($old['portion_label'] ?? '')) ?>" placeholder="1 bowl">
+                <input class="form__input" id="portion_label" name="portion_label" maxlength="60" required value="<?= e((string) ($old['portion_label'] ?? '')) ?>" placeholder="1 bowl">
                 <?php if (!empty($errors['portion_label'])): ?><p class="form__error"><?= e($errors['portion_label']) ?></p><?php endif; ?>
             </div>
             <div class="form__field">
@@ -56,7 +56,7 @@ $action = $foodId === null ? 'Add food' : 'Edit food';
         </div>
         <div class="form__field">
             <label class="form__label" for="description">Description</label>
-            <textarea class="form__textarea" id="description" name="description" rows="3"><?= e((string) ($old['description'] ?? '')) ?></textarea>
+            <textarea class="form__textarea" id="description" name="description" maxlength="2000" rows="3"><?= e((string) ($old['description'] ?? '')) ?></textarea>
         </div>
         <div class="form__row">
             <div class="form__field">

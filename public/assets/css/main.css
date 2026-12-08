@@ -380,7 +380,7 @@ h3 {
     font-weight: 400;
     letter-spacing: -0.01em;
     color: var(--color-text);
-    line-height: 0.9;
+    line-height: 1;
 }
 
 .stat__label {
@@ -742,7 +742,7 @@ h3 {
     font-size: var(--fs-stat);
     font-weight: 400;
     letter-spacing: -0.01em;
-    line-height: 0.9;
+    line-height: 1;
     color: var(--color-text);
 }
 
@@ -938,7 +938,7 @@ h3 {
     font-size: 2.5rem;
     font-weight: 400;
     color: var(--color-text);
-    line-height: 0.9;
+    line-height: 1;
 }
 
 .combo__fit {
@@ -1509,7 +1509,7 @@ dialog.add-dialog::backdrop {
     margin: 4px 0 8px;
     font-family: var(--font-heading);
     font-size: clamp(2.4rem, 4vw, 3.4rem);
-    line-height: 0.9;
+    line-height: 1;
     color: var(--color-text);
     white-space: nowrap;
 }
@@ -1616,7 +1616,87 @@ dialog.add-dialog::backdrop {
     }
 }
 
+.error-page {
+    display: grid;
+    gap: 12px;
+    max-width: 36rem;
+    padding-bottom: var(--space-5);
+}
+
+.error-page__code {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(4.5rem, 18vw, 8rem);
+    line-height: 0.8;
+    color: var(--color-primary);
+}
+
+.error-page .page-title {
+    font-size: clamp(2.4rem, 8vw, 4rem);
+}
+
 @media (max-width: 640px) {
+    :root {
+        --fs-h1: clamp(2.15rem, 11vw, 3rem);
+        --fs-h2: clamp(1.85rem, 8vw, 2.6rem);
+        --fs-stat: clamp(2rem, 10vw, 2.75rem);
+    }
+
+    .page-title,
+    h1,
+    h2,
+    h3,
+    .navbar__user {
+        overflow-wrap: anywhere;
+    }
+
+    .navbar {
+        padding: 0 8px;
+    }
+
+    .navbar__brand {
+        font-size: 1.35rem;
+        min-width: 0;
+    }
+
+    .date-nav {
+        width: 100%;
+    }
+
+    .date-nav__form {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .date-nav__form .form__input,
+    .date-nav .btn {
+        width: 100%;
+    }
+
+    .plan-form .form__field,
+    .plan-form .btn {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .diary-line__edit,
+    .diary-line__actions {
+        width: 100%;
+    }
+
+    .diary-line__edit .form__select,
+    .diary-line__edit .btn,
+    .diary-line__delete .btn {
+        width: 100%;
+    }
+
+    .hero img,
+    .card img,
+    .food-default {
+        max-width: 100%;
+        height: auto;
+    }
+
     .ring-card {
         grid-template-columns: 1fr;
         justify-items: center;

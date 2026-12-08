@@ -59,11 +59,15 @@ final class AuthService
         $validator = new Validator($input);
         $validator
             ->required('full_name', 'Full name')
+            ->maxLength('full_name', 120)
             ->required('email')
             ->email('email')
+            ->maxLength('email', 190)
             ->required('password', 'Password')
             ->minLength('password', 8)
-            ->required('password_confirm', 'Confirm password');
+            ->maxLength('password', 200)
+            ->required('password_confirm', 'Confirm password')
+            ->maxLength('password_confirm', 200);
 
         $password = $validator->value('password');
         $confirm = $validator->value('password_confirm');
@@ -107,7 +111,12 @@ final class AuthService
     public function login(array $input): array
     {
         $validator = new Validator($input);
-        $validator->required('email')->email('email')->required('password', 'Password');
+        $validator
+            ->required('email')
+            ->email('email')
+            ->maxLength('email', 190)
+            ->required('password', 'Password')
+            ->maxLength('password', 200);
 
         $old = ['email' => $validator->value('email')];
 

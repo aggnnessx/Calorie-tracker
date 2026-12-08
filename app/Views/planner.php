@@ -31,11 +31,11 @@ $meals = [
             <input type="hidden" name="date" value="<?= e($today) ?>">
             <div class="form__field">
                 <label class="form__label" for="plan-calories">Calories left</label>
-                <input class="form__input" id="plan-calories" name="calories" type="number" min="0" step="1" required value="<?= e($calories) ?>">
+                <input class="form__input" id="plan-calories" name="calories" type="number" min="0" max="20000" step="1" required value="<?= e($calories) ?>">
             </div>
             <div class="form__field">
                 <label class="form__label" for="plan-budget">Budget left (som)</label>
-                <input class="form__input" id="plan-budget" name="budget" type="number" min="0" step="1" placeholder="No limit">
+                <input class="form__input" id="plan-budget" name="budget" type="number" min="0" max="100000" step="1" placeholder="No limit">
             </div>
             <div class="form__field">
                 <label class="form__label" for="plan-meal">Meal</label>

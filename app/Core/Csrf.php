@@ -48,8 +48,31 @@ final class Csrf
         }
 
         http_response_code(419);
-        Session::flash('error', 'Your form expired. Refresh the page and try again.');
-        redirect(app_request_path());
+        View::render('errors/status.php', [
+            'title' => 'Form expired',
+            'currentNav' => '',
+            'code' => '419',
+            'heading' => 'Form expired',
+            'message' => 'The form expired. Refresh the page and try again.',
+            'link' => self::safeReturnPath(),
+            'linkLabel' => 'Go back',
+        ]);
+        exit;
+    }
+
+    /**
+     * Where a failed browser form should land.
+     * A POST-only address such as /diary/add has no page, so sending the browser there would 404.
+     */
+    public static function safeReturnPath(): string
+    {
+        $current = app_request_path();
+        $referer = self::refererPath();
+        if ($referer !== null && $referer !== $current) {
+            return $referer;
+        }
+
+        return self::isPostOnly($current) ? '/' : $current;
     }
 
     private static function requestToken(): string
@@ -63,5 +86,41 @@ final class Csrf
         $body = json_body();
 
         return isset($body['_csrf']) ? (string) $body['_csrf'] : '';
+    }
+
+    private static function refererPath(): ?string
+    {
+        $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        $path = parse_url($referer, PHP_URL_PATH);
+        if (!is_string($path) || $path === '') {
+            return null;
+        }
+
+        $base = app_base_path();
+        if ($base !== '' && str_starts_with($path, $base)) {
+            $path = substr($path, strlen($base)) ?: '/';
+        }
+
+        if (!str_starts_with($path, '/') || str_starts_with($path, '//') || str_contains($path, '\\') || str_contains($path, ':')) {
+            return null;
+        }
+        if (preg_match('/[\r\n\0]/', $path) === 1) {
+            return null;
+        }
+
+        return $path;
+    }
+
+    private static function isPostOnly(string $path): bool
+    {
+        return in_array($path, [
+            '/logout',
+            '/diary/add',
+            '/diary/update',
+            '/diary/delete',
+            '/admin/foods/save',
+            '/admin/menu/save',
+            '/admin/menu/copy',
+        ], true);
     }
 }

@@ -68,11 +68,14 @@ final class PageController
         $food = $menus->food($id);
         if ($food === null) {
             http_response_code(404);
-            View::render('placeholder.php', [
+            View::render('errors/status.php', [
                 'title' => 'Food not found',
                 'currentNav' => 'menu',
+                'code' => '404',
                 'heading' => 'Food not found',
                 'message' => 'That dish is not in the catalog.',
+                'link' => '/',
+                'linkLabel' => 'Back to the menu',
             ]);
             return;
         }

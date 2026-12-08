@@ -41,6 +41,16 @@ final class Validator
         return $this;
     }
 
+    public function maxLength(string $field, int $max): self
+    {
+        $value = $this->value($field);
+        $length = function_exists('mb_strlen') ? mb_strlen($value) : strlen($value);
+        if ($value !== '' && $length > $max) {
+            $this->add($field, 'Must be at most ' . $max . ' characters.');
+        }
+        return $this;
+    }
+
     public function range(string $field, float $min, float $max): self
     {
         $value = $this->value($field);

@@ -23,6 +23,7 @@ $old = $old ?? ['full_name' => '', 'email' => ''];
                     name="full_name"
                     type="text"
                     autocomplete="name"
+                    maxlength="120"
                     value="<?= e($old['full_name'] ?? '') ?>"
                     required
                 >
@@ -40,6 +41,7 @@ $old = $old ?? ['full_name' => '', 'email' => ''];
                     type="email"
                     inputmode="email"
                     autocomplete="email"
+                    maxlength="190"
                     value="<?= e($old['email'] ?? '') ?>"
                     required
                 >
@@ -58,6 +60,7 @@ $old = $old ?? ['full_name' => '', 'email' => ''];
                         type="password"
                         autocomplete="new-password"
                         minlength="8"
+                        maxlength="200"
                         required
                     >
                     <?php if (isset($errors['password'])): ?>
@@ -73,6 +76,7 @@ $old = $old ?? ['full_name' => '', 'email' => ''];
                         type="password"
                         autocomplete="new-password"
                         minlength="8"
+                        maxlength="200"
                         required
                     >
                     <?php if (isset($errors['password_confirm'])): ?>

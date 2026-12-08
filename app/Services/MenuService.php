@@ -99,7 +99,7 @@ final class MenuService
                 $raw = (string) $catalog[$foodId]['base_price'];
             }
             if (!is_numeric($raw) || (float) $raw < 0 || (float) $raw > 100000) {
-                $errors['price'] = 'Each day price must be 0 or more.';
+                $errors['price'] = 'Each day price must be between 0 and 100000.';
                 continue;
             }
             $clean[$foodId] = ['food_id' => $foodId, 'price' => round((float) $raw, 2)];

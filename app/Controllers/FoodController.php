@@ -51,9 +51,12 @@ final class FoodController
         $validator = new Validator($_POST);
         $validator
             ->required('name', 'Name')
+            ->maxLength('name', 120)
+            ->maxLength('description', 2000)
             ->required('category_id', 'Category')
             ->enum('category_id', array_map('strval', $knownCategories))
             ->required('portion_label', 'Portion')
+            ->maxLength('portion_label', 60)
             ->required('calories', 'Calories')
             ->range('calories', 0, 5000)
             ->required('protein_g', 'Protein')

@@ -23,7 +23,11 @@ final class DiaryController
     public function add(): void
     {
         $user = AuthService::user();
-        $date = MenuService::normalizeDate((string) ($_POST['date'] ?? '')) ?? date('Y-m-d');
+        $date = $this->postedDate();
+        if ($date === null) {
+            Session::flash('error', 'Pick a real date.');
+            redirect('/diary');
+        }
         $result = DiaryService::make()->add(
             (int) ($user['id'] ?? 0),
             $date,
@@ -38,7 +42,11 @@ final class DiaryController
     public function update(): void
     {
         $user = AuthService::user();
-        $date = MenuService::normalizeDate((string) ($_POST['date'] ?? '')) ?? date('Y-m-d');
+        $date = $this->postedDate();
+        if ($date === null) {
+            Session::flash('error', 'Pick a real date.');
+            redirect('/diary');
+        }
         $result = DiaryService::make()->updateServings(
             (int) ($user['id'] ?? 0),
             (int) ($_POST['item_id'] ?? 0),
@@ -51,10 +59,19 @@ final class DiaryController
     public function delete(): void
     {
         $user = AuthService::user();
-        $date = MenuService::normalizeDate((string) ($_POST['date'] ?? '')) ?? date('Y-m-d');
+        $date = $this->postedDate();
+        if ($date === null) {
+            Session::flash('error', 'Pick a real date.');
+            redirect('/diary');
+        }
         $removed = DiaryService::make()->delete((int) ($user['id'] ?? 0), (int) ($_POST['item_id'] ?? 0));
         Session::flash($removed ? 'success' : 'error', $removed ? 'Removed from your diary.' : 'That diary line was not found.');
         redirect('/diary?date=' . $date);
+    }
+
+    private function postedDate(): ?string
+    {
+        return MenuService::normalizeDate((string) ($_POST['date'] ?? ''));
     }
 
     private function render(string $date): void

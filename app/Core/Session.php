@@ -17,18 +17,49 @@ final class Session
             return;
         }
 
-        $lifetime = (int) ($_ENV['SESSION_LIFETIME'] ?? 7200);
-        $base = app_base_path();
-        $cookiePath = $base === '' ? '/' : $base . '/';
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.cookie_httponly', '1');
+        ini_set('session.cookie_samesite', 'Lax');
+
+        $params = self::cookieParams(self::requestIsHttps());
+        ini_set('session.cookie_secure', $params['secure'] ? '1' : '0');
 
         session_name('uca_tracker');
-        session_set_cookie_params([
+        session_set_cookie_params($params);
+        session_start();
+    }
+
+    /**
+     * Cookie flags for the session id.
+     * Secure is on only for HTTPS, so a local XAMPP site on http still logs in.
+     *
+     * @return array{lifetime: int, path: string, httponly: true, samesite: string, secure: bool}
+     */
+    public static function cookieParams(bool $secure): array
+    {
+        $lifetime = (int) ($_ENV['SESSION_LIFETIME'] ?? 7200);
+        $base = app_base_path();
+
+        return [
             'lifetime' => $lifetime,
-            'path' => $cookiePath,
+            'path' => $base === '' ? '/' : $base . '/',
             'httponly' => true,
             'samesite' => 'Lax',
-        ]);
-        session_start();
+            'secure' => $secure,
+        ];
+    }
+
+    public static function requestIsHttps(): bool
+    {
+        $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
+        if ($https !== '' && $https !== 'off') {
+            return true;
+        }
+
+        $proto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+
+        return $proto === 'https';
     }
 
     public static function regenerate(): void
@@ -45,15 +76,14 @@ final class Session
         $_SESSION = [];
         if (!headers_sent() && ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $params['path'] ?? '/',
-                $params['domain'] ?? '',
-                (bool) ($params['secure'] ?? false),
-                (bool) ($params['httponly'] ?? true)
-            );
+            setcookie(session_name(), '', [
+                'expires' => time() - 42000,
+                'path' => $params['path'] ?? '/',
+                'domain' => $params['domain'] ?? '',
+                'secure' => (bool) ($params['secure'] ?? false),
+                'httponly' => (bool) ($params['httponly'] ?? true),
+                'samesite' => (string) ($params['samesite'] ?? 'Lax'),
+            ]);
         }
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();
