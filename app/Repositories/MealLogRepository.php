@@ -85,6 +85,33 @@ final class MealLogRepository
         ];
     }
 
+    /** @return list<array{log_date: string, calories: float}> */
+    public function caloriesBetween(int $userId, string $start, string $end): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT l.log_date, COALESCE(SUM(i.calories), 0) AS calories
+             FROM meal_logs l
+             LEFT JOIN meal_log_items i ON i.meal_log_id = l.id
+             WHERE l.user_id = :user_id AND l.log_date BETWEEN :start_date AND :end_date
+             GROUP BY l.log_date
+             ORDER BY l.log_date'
+        );
+        $stmt->execute([
+            'user_id' => $userId,
+            'start_date' => $start,
+            'end_date' => $end,
+        ]);
+        $rows = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $rows[] = [
+                'log_date' => (string) $row['log_date'],
+                'calories' => (float) $row['calories'],
+            ];
+        }
+
+        return $rows;
+    }
+
     /**
      * @param array{food_item_id: int|null, food_name: string, servings: string, calories: float, protein_g: float, carbs_g: float, fat_g: float, price_paid: float} $line
      */

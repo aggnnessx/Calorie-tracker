@@ -23,6 +23,7 @@ use App\Controllers\MenuController;
 use App\Controllers\PageController;
 use App\Controllers\PlannerController;
 use App\Controllers\ProfileController;
+use App\Controllers\StatsController;
 use App\Controllers\WeightController;
 use App\Core\Router;
 use App\Middleware\AdminMiddleware;
@@ -41,6 +42,7 @@ $diary = new DiaryController();
 $diaryApi = new DiaryApiController();
 $planner = new PlannerController();
 $weight = new WeightController();
+$stats = new StatsController();
 
 $router->get('/', [$pages, 'home']);
 $router->get('/food', [$pages, 'food']);
@@ -57,6 +59,7 @@ $router->post('/api/planner/log', OnboardingMiddleware::wrap([$planner, 'log']))
 $router->get('/goals', OnboardingMiddleware::wrap([$pages, 'goals']));
 $router->get('/weight', OnboardingMiddleware::wrap([$weight, 'show']));
 $router->post('/weight', OnboardingMiddleware::wrap([$weight, 'save']));
+$router->get('/stats', OnboardingMiddleware::wrap([$stats, 'show']));
 $router->get('/onboarding', AuthMiddleware::wrap([$profile, 'showOnboarding']));
 $router->post('/onboarding', AuthMiddleware::wrap([$profile, 'saveOnboarding']));
 $router->get('/onboarding/done', AuthMiddleware::wrap([$profile, 'done']));

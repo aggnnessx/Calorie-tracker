@@ -1616,6 +1616,12 @@ dialog.add-dialog::backdrop {
     }
 }
 
+.stats-chart {
+    position: relative;
+    height: 280px;
+    max-width: 100%;
+}
+
 .weight-chart {
     width: 100%;
     max-width: 40rem;
