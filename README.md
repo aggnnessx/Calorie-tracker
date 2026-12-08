@@ -1,1 +1,47 @@
-# Calorie-tracker
+# UCA Calorie Tracker
+
+A campus cafeteria tracker for students. The published menu shows the day’s price, calories, and macros. A student logs what they ate, sees what is left, and can ask the planner for a plate that fits.
+
+Plain PHP 8.3 and MySQL. No Composer.
+
+## Install
+
+1. Install PHP 8.3 with `pdo_mysql` and `mbstring`, plus MySQL or MariaDB. XAMPP or Laragon is enough.
+2. Create the database and the demo data:
+
+```bash
+mysql -u root < database/schema.sql
+mysql -u root < database/seed.sql
+```
+
+`config/database.php` uses host `127.0.0.1`, database `uca_nutrition`, user `root`, and an empty password. Change that file if your MySQL user is different.
+
+3. Serve the `public` folder. The front controller is `public/index.php`.
+
+Built-in server, from the project folder:
+
+```bash
+php -S 127.0.0.1:8080 -t public public/index.php
+```
+
+On Laragon or XAMPP, point the vhost document root at `public`, or open the site through the `public` folder. Links use that folder automatically.
+
+## Demo accounts
+
+| Email | Password | What you can do |
+|---|---|---|
+| admin@uca.edu | admin123 | Food catalog and the day’s menu |
+| aida@uca.edu | student123 | New student. Sign-in opens onboarding |
+| bekzat@uca.edu | student123 | Same as Aida, a second unfinished student |
+| nargiza@uca.edu | student123 | Plan already saved, weight log, and seven days of meals |
+
+Nargiza is allergic to milk. Her maintenance target is 2147 kcal at 62 kg.
+
+## Where to read more
+
+- [Requirements](docs/srs.md)
+- [Database diagram](docs/erd.md)
+- [Use cases, planner activity, and sequences](docs/diagrams.md)
+- [HTTP API](docs/api.md)
+- [Planner algorithm](docs/planner.md)
+- [Security checklist](docs/security-review.md)

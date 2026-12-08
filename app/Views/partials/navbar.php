@@ -13,6 +13,7 @@ $links = [
     'planner' => ['label' => 'Planner', 'href' => url('/planner')],
     'goals' => ['label' => 'Goals', 'href' => url('/goals')],
     'weight' => ['label' => 'Weight', 'href' => url('/weight')],
+    'stats' => ['label' => 'Stats', 'href' => url('/stats')],
 ];
 
 if ($signedIn) {

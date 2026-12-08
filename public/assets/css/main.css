@@ -965,6 +965,10 @@ h3 {
     min-width: 520px;
 }
 
+.table--fit {
+    min-width: 0;
+}
+
 .table th,
 .table td {
     padding: 14px 16px;
@@ -1614,6 +1618,19 @@ dialog.add-dialog::backdrop {
     .dashboard-grid .macros {
         display: contents;
     }
+}
+
+.stats-chart {
+    position: relative;
+    height: 280px;
+    max-width: 100%;
+}
+
+.weight-chart {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-top: 8px;
 }
 
 .error-page {
