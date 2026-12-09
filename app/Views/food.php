@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 $food = $food ?? [];
 $warning = $warning ?? [];
-$image = (string) ($food['image_path'] ?? '');
-if ($image === '') {
-    $image = \App\Repositories\FoodRepository::DEFAULT_IMAGE;
-}
+$image = \App\Repositories\FoodRepository::imageSrc($food['image_path'] ?? null);
 ?>
 <section class="hero">
     <div class="hero__copy">
@@ -24,7 +21,7 @@ if ($image === '') {
             <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Back to the menu</a>
         </div>
     </div>
-    <img class="food-default" src="<?= e(url('/' . ltrim($image, '/'))) ?>" alt="" width="160" height="160">
+    <img class="food-default" src="<?= e(url('/' . $image)) ?>" alt="<?= e((string) ($food['name'] ?? 'Food')) ?>" width="160" height="160">
 </section>
 
 <section class="macros">

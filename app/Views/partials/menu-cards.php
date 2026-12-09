@@ -13,7 +13,10 @@ $items = $items ?? [];
     <?php endif; ?>
     <?php foreach ($items as $index => $item): ?>
         <article class="food-card<?= $index === 0 ? ' food-card--wide' : '' ?>">
-            <div>
+            <div class="food-card__lead">
+                <?php $photo = \App\Repositories\FoodRepository::imageSrc($item['image_path'] ?? null); ?>
+                <img class="food-card__photo" src="<?= e(url('/' . $photo)) ?>" alt="<?= e((string) $item['name']) ?>" width="160" height="120">
+                <div>
                 <h3 class="food-card__name"><a href="<?= e(url('/food?id=' . (int) $item['id'])) ?>"><?= e((string) $item['name']) ?></a></h3>
                 <p class="food-card__portion">
                     <?= e((string) $item['portion_label']) ?>
@@ -21,6 +24,7 @@ $items = $items ?? [];
                         · <?= e((string) $item['portion_grams']) ?> g
                     <?php endif; ?>
                 </p>
+                </div>
             </div>
             <div class="food-card__pills">
                 <span class="pill"><?= e((string) $item['calories']) ?> kcal</span>

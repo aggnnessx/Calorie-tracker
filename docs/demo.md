@@ -42,11 +42,11 @@ You should see **Your plan is saved** and an orange card. For this body and Main
 
 ## 3. Catalog
 
-Click **Menu**. The page lists the cafeteria catalog. There is no date and no publish step.
+Click **Menu**. The page lists the cafeteria catalog. There is no date and no publish step. Choose **Breakfast** and show that porridge, bread, and tea stay, while Plov and Lagman do not. Then choose **Lunch**.
 
-Say: “Every active dish is here. Each card is the calories and the macros for one serving.”
+Say: “Every card is one serving, with its own picture, calories, and macros. The meal filter hides dishes that are not served then.”
 
-Point at Borscht (150 kcal), Lagman (520 kcal), and Plov (540 kcal).
+Point at Borscht (150 kcal), Lagman (520 kcal), and Plov (540 kcal) on the lunch list.
 
 ![Cafeteria catalog](05-menu.webp)
 
