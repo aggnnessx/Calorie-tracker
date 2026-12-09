@@ -8,8 +8,8 @@ The signed-in user comes from the session. A request cannot name another student
 
 | Method | Path | Who | What it does |
 |---|---|---|---|
-| GET | `/` | anyone | Today’s published menu |
-| GET | `/food?id=&date=` | anyone | One dish, with the day price when it is published |
+| GET | `/` | anyone | The active cafeteria catalog |
+| GET | `/food?id=` | anyone | One dish, with its calories and macros |
 | GET, POST | `/login` | guest | Sign in |
 | GET, POST | `/register` | guest | Create a student account |
 | POST | `/logout` | signed in | End the session |
@@ -24,9 +24,6 @@ The signed-in user comes from the session. A request cannot name another student
 | GET | `/planner` | student, finished | Planner form |
 | GET, POST | `/admin/foods` | admin | Search the catalog. POST is not used; save is below |
 | POST | `/admin/foods/save` | admin | Create or update a food |
-| GET | `/admin/menu?date=` | admin | Edit one day |
-| POST | `/admin/menu/save` | admin | Save or publish that day |
-| POST | `/admin/menu/copy` | admin | Copy yesterday onto the date |
 
 ## Diary
 
@@ -46,17 +43,17 @@ JSON twins. `meal_type` is `breakfast`, `lunch`, `dinner`, or `snack`. `servings
 | POST | `/api/diary/items/update` | `date`, `item_id`, `servings` | same shape |
 | POST | `/api/diary/items/delete` | `date`, `item_id` | same shape, without a line |
 
-A bad meal, serving, or a dish that is not on the published menu returns 422 and `ok: false`.
+A bad meal, serving, or a dish that is not active in the catalog returns 422 and `ok: false`. A saved line has no price.
 
 ## Planner
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| POST | `/api/planner/generate` | `date` optional, `calories` optional, `budget` optional, `meal_type` | `ok`, `message`, `results` (up to three plates) |
+| POST | `/api/planner/generate` | `date` optional, `calories` optional, `meal_type` | `ok`, `message`, `results` (up to two plates) |
 | POST | `/api/planner/log` | `date`, `meal_type`, `food_ids` | `ok`, saved `ids`, `totals`, `remaining` |
 
-A blank `calories` uses what the diary still has left. A blank `budget` means no price limit. Calories must be from 0 to 20000. Budget must be from 0 to 100000 or blank. An invalid value returns 422.
+A blank `calories` uses what the diary still has left. Calories must be from 0 to 20000. A `budget` field returns 422. Any other invalid value returns 422.
 
-Each plate in `results` has `kind` (`best`, `cheapest`, or `protein`), `title`, `reason`, `items`, and `totals` (calories, protein, carbs, fat, price).
+Each plate in `results` has `kind` (`best` or `protein`), `title`, `reason`, `items`, and `totals` (calories, protein, carbs, fat).
 
-`message` is empty when there are plates. Otherwise it is one of: no published menu, no calorie target, no calories left, nothing fits the calories, or nothing fits the budget.
+`message` is empty when there are plates. Otherwise it is one of: the catalog has no dishes, no calorie target, no calories left, or nothing fits the calories.
