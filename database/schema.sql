@@ -84,6 +84,13 @@ CREATE TABLE food_allergens (
   FOREIGN KEY (allergen_id) REFERENCES allergens(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE food_meal_slots (
+  food_item_id INT UNSIGNED NOT NULL,
+  meal_type ENUM('breakfast','lunch','dinner','snack') NOT NULL,
+  PRIMARY KEY (food_item_id, meal_type),
+  FOREIGN KEY (food_item_id) REFERENCES food_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE user_allergens (
   user_id INT UNSIGNED NOT NULL,
   allergen_id INT UNSIGNED NOT NULL,

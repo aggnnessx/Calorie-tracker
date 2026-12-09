@@ -38,7 +38,7 @@ flowchart TD
     catalog -->|No| noMenu[Say the cafeteria catalog has no dishes]
     catalog -->|Yes| calories{Calories left above 0?}
     calories -->|No| noneLeft[Say there are no calories left]
-    calories -->|Yes| filter[Drop unavailable dishes, profile allergens, and dishes over the calories]
+    calories -->|Yes| filter[Drop dishes not served at this meal, profile allergens, and dishes over the calories]
     filter --> any{Anything left?}
     any -->|No| noFit[Say nothing fits the calories]
     any -->|Yes| plates[Build two plates: best match and highest protein]

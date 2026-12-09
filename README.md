@@ -1,6 +1,6 @@
 # UCA Calorie Tracker
 
-A campus cafeteria tracker for students. The cafeteria catalog shows calories and macros for every active dish. A student logs what they ate, sees what is left, and can ask the planner for a plate that fits.
+A campus cafeteria tracker for students. The cafeteria catalog shows a picture, calories, and macros for every active dish. Breakfast, lunch, dinner, and snack each list only the dishes served then. A student logs what they ate, sees what is left, and can ask the planner for a plate that fits.
 
 Plain PHP 8.3 and MySQL. No Composer.
 
@@ -16,7 +16,7 @@ mysql -u root < database/seed.sql
 
 These commands create `uca_nutrition`. If that database is already on the machine, drop it before you run them again.
 
-If the database already has the older tables and you want to keep the rows, run `database/migrate_free_menu.sql` once instead of dropping it. That file removes the price columns and the daily menu tables.
+If the database already has the older tables and you want to keep the rows, run `database/migrate_free_menu.sql` once instead of dropping it. That file removes the price columns and the daily menu tables. A database that already has the free catalog also needs `database/migrate_meal_photos.sql` once, which adds meal slots and picture paths.
 
 `config/database.php` uses host `127.0.0.1`, database `uca_nutrition`, user `root`, and an empty password. Change that file if your MySQL user is different.
 
