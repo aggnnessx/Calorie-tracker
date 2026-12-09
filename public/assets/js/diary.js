@@ -20,6 +20,7 @@
                     error.hidden = true;
                     error.textContent = '';
                 }
+                renderPicker(meal);
                 dialog.showModal();
             });
         });
@@ -58,6 +59,54 @@
             submitDelete(form);
         }
     });
+
+    function renderPicker(meal) {
+        var box = document.getElementById('dish-picker');
+        var empty = document.getElementById('dish-picker-empty');
+        var hidden = document.getElementById('food_id');
+        if (!box) {
+            return;
+        }
+        box.replaceChildren();
+        var matches = (window.diaryCatalog || []).filter(function (item) {
+            return Array.isArray(item.meals) && item.meals.indexOf(meal) !== -1;
+        });
+        if (empty) {
+            empty.hidden = matches.length > 0;
+        }
+        if (hidden) {
+            hidden.value = matches.length ? String(matches[0].id) : '';
+        }
+        matches.forEach(function (item, index) {
+            var row = document.createElement('label');
+            row.className = 'dish-picker__row';
+            var radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'dish_choice';
+            radio.value = String(item.id);
+            radio.checked = index === 0;
+            radio.addEventListener('change', function () {
+                if (hidden) {
+                    hidden.value = radio.value;
+                }
+            });
+            var photo = document.createElement('img');
+            photo.src = item.image;
+            photo.alt = item.name;
+            photo.width = 48;
+            photo.height = 48;
+            var text = document.createElement('span');
+            text.className = 'dish-picker__text';
+            text.textContent = item.name + ' · ' + item.calories + ' kcal';
+            if (item.warning && item.warning.length) {
+                text.textContent += ' · Contains ' + item.warning.join(', ');
+            }
+            row.appendChild(radio);
+            row.appendChild(photo);
+            row.appendChild(text);
+            box.appendChild(row);
+        });
+    }
 
     function submitAdd(form) {
         var button = form.querySelector('[type="submit"]');

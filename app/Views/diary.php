@@ -114,45 +114,46 @@ $portionLabel = static function (mixed $value): string {
     </section>
 <?php endforeach; ?>
 
+<?php
+$picker = [];
+foreach ($menuItems as $item) {
+    $picker[] = [
+        'id' => (int) $item['id'],
+        'name' => (string) $item['name'],
+        'calories' => (int) $item['calories'],
+        'warning' => array_values($item['warning'] ?? []),
+        'meals' => array_values($item['meal_slots'] ?? []),
+        'image' => url('/' . \App\Repositories\FoodRepository::imageSrc($item['image_path'] ?? null)),
+    ];
+}
+?>
 <dialog class="add-dialog" id="add-food">
     <form action="<?= e(url('/diary/add')) ?>" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="date" value="<?= e($date) ?>">
         <input type="hidden" name="meal_type" value="breakfast">
+        <input type="hidden" name="food_id" id="food_id" value="">
         <h2 class="card__title" id="add-food-title">Add food</h2>
         <p class="form__error add-dialog__error" hidden></p>
-        <?php if ($menuItems === []): ?>
-            <p class="card__text">No dishes in the cafeteria catalog</p>
-        <?php else: ?>
-            <div class="form__field">
-                <label class="form__label" for="food_id">Dish</label>
-                <select class="form__select" id="food_id" name="food_id" required>
-                    <?php foreach ($menuItems as $item): ?>
-                        <?php $warning = $item['warning'] ?? []; ?>
-                        <option value="<?= e((string) $item['id']) ?>">
-                            <?= e((string) $item['name']) ?> · <?= e((string) $item['calories']) ?> kcal<?= $warning !== [] ? ' · Contains ' . e(implode(', ', $warning)) : '' ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="form__field">
-                <label class="form__label" for="add-servings">Portion</label>
-                <select class="form__select" id="add-servings" name="servings">
-                    <?php foreach ($servings as $option): ?>
-                        <option value="<?= e($option) ?>"<?= $option === '1.00' ? ' selected' : '' ?>><?= e(rtrim(rtrim($option, '0'), '.')) ?> × menu portion</option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="btn-row">
-                <button class="btn btn--primary" type="submit">Add to meal</button>
-                <button class="btn btn--ghost" type="button" data-close-dialog>Cancel</button>
-            </div>
-        <?php endif; ?>
-        <?php if ($menuItems === []): ?>
-            <button class="btn btn--ghost" type="button" data-close-dialog>Close</button>
-        <?php endif; ?>
+        <div class="dish-picker" id="dish-picker"></div>
+        <p class="card__text" id="dish-picker-empty" hidden>No dishes for this meal</p>
+        <div class="form__field">
+            <label class="form__label" for="add-servings">Portion</label>
+            <select class="form__select" id="add-servings" name="servings">
+                <?php foreach ($servings as $option): ?>
+                    <option value="<?= e($option) ?>"<?= $option === '1.00' ? ' selected' : '' ?>><?= e(rtrim(rtrim($option, '0'), '.')) ?> × menu portion</option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="btn-row">
+            <button class="btn btn--primary" type="submit">Add to meal</button>
+            <button class="btn btn--ghost" type="button" data-close-dialog>Cancel</button>
+        </div>
     </form>
 </dialog>
+<script>
+window.diaryCatalog = <?= json_encode($picker, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;
+</script>
 <script>
 window.diaryApi = <?= json_encode([
     'csrf' => \App\Core\Csrf::token(),

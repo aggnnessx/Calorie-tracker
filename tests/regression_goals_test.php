@@ -76,7 +76,7 @@ register_shutdown_function(static function () use ($pdo, &$ids, $date, &$foodId)
 
 $foods = new FoodRepository($pdo);
 $foodId = $foods->create([
-    'category_id' => $foods->categories()[0]['id'],
+    'category_id' => (int) $pdo->query("SELECT id FROM food_categories WHERE name = 'Main'")->fetchColumn(),
     'name' => 'Regression lagman ' . $stamp,
     'description' => 'Regression plate',
     'portion_label' => '1 bowl',

@@ -8,7 +8,7 @@ The signed-in user comes from the session. A request cannot name another student
 
 | Method | Path | Who | What it does |
 |---|---|---|---|
-| GET | `/` | anyone | The active cafeteria catalog |
+| GET | `/?meal=&category=` | anyone | The active cafeteria catalog, optionally one meal |
 | GET | `/food?id=` | anyone | One dish, with its calories and macros |
 | GET, POST | `/login` | guest | Sign in |
 | GET, POST | `/register` | guest | Create a student account |
@@ -43,7 +43,7 @@ JSON twins. `meal_type` is `breakfast`, `lunch`, `dinner`, or `snack`. `servings
 | POST | `/api/diary/items/update` | `date`, `item_id`, `servings` | same shape |
 | POST | `/api/diary/items/delete` | `date`, `item_id` | same shape, without a line |
 
-A bad meal, serving, or a dish that is not active in the catalog returns 422 and `ok: false`. A saved line has no price.
+A bad meal, serving, a dish that is not active, or a dish that is not served at that meal returns 422 and `ok: false`. A saved line has no price and no picture path.
 
 ## Planner
 

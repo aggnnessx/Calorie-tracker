@@ -11,6 +11,17 @@ final class FoodRepository
 {
     public const DEFAULT_IMAGE = 'assets/img/food-default.svg';
 
+    /** Use the stored picture when the file is there, otherwise the shared placeholder. */
+    public static function imageSrc(?string $path): string
+    {
+        $path = ltrim(str_replace('\\', '/', trim((string) $path)), '/');
+        if ($path !== '' && is_file(ROOT_PATH . '/public/' . $path)) {
+            return $path;
+        }
+
+        return self::DEFAULT_IMAGE;
+    }
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -120,6 +131,7 @@ final class FoodRepository
         $stmt->execute($data);
         $id = (int) $this->pdo->lastInsertId();
         $this->replaceAllergens($id, $allergenIds);
+        $this->replaceMealSlots($id, (int) $data['category_id']);
 
         return $id;
     }
@@ -141,6 +153,7 @@ final class FoodRepository
         );
         $stmt->execute($data);
         $this->replaceAllergens($id, $allergenIds);
+        $this->replaceMealSlots($id, (int) $data['category_id']);
     }
 
     /** @param list<int> $allergenIds */
@@ -152,6 +165,24 @@ final class FoodRepository
         );
         foreach ($allergenIds as $allergenId) {
             $insert->execute(['food_id' => $foodId, 'allergen_id' => $allergenId]);
+        }
+    }
+
+    /** Slots follow the category. A category change replaces the previous slots. */
+    private function replaceMealSlots(int $foodId, int $categoryId): void
+    {
+        $stmt = $this->pdo->prepare('SELECT name FROM food_categories WHERE id = :id LIMIT 1');
+        $stmt->execute(['id' => $categoryId]);
+        $name = (string) $stmt->fetchColumn();
+        $map = require ROOT_PATH . '/config/meals.php';
+        $meals = is_array($map[$name] ?? null) ? $map[$name] : [];
+
+        $this->pdo->prepare('DELETE FROM food_meal_slots WHERE food_item_id = :id')->execute(['id' => $foodId]);
+        $insert = $this->pdo->prepare(
+            'INSERT INTO food_meal_slots (food_item_id, meal_type) VALUES (:food_id, :meal_type)'
+        );
+        foreach ($meals as $meal) {
+            $insert->execute(['food_id' => $foodId, 'meal_type' => $meal]);
         }
     }
 }

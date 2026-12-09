@@ -40,7 +40,7 @@ register_shutdown_function(static function () use ($pdo, $userId, $date, &$foodI
 });
 
 $foods = new FoodRepository($pdo);
-$categoryId = $foods->categories()[0]['id'];
+$categoryId = (int) $pdo->query("SELECT id FROM food_categories WHERE name = 'Main'")->fetchColumn();
 $make = static function (string $name, int $calories) use ($foods, $categoryId, &$foodIds): int {
     $id = $foods->create([
         'category_id' => $categoryId,

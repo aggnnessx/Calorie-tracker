@@ -74,8 +74,18 @@ final class PlannerController
             ], 422);
         }
 
+        $meal = (string) ($input['meal_type'] ?? '');
+        if (!in_array($meal, DiaryService::MEALS, true)) {
+            json_response([
+                'ok' => false,
+                'error' => 'Choose breakfast, lunch, dinner, or a snack.',
+                'message' => 'Choose breakfast, lunch, dinner, or a snack.',
+                'results' => [],
+            ], 422);
+        }
+
         $goal = GoalRepository::make()->latest($userId);
-        $menu = MenuService::make()->studentMenu($userId, null, false);
+        $menu = MenuService::make()->studentMenu($userId, null, false, $meal);
         $diary = DiaryService::make();
         $remaining = $goal === null ? null : $diary->remaining($userId, $date, $goal);
         $limits = [

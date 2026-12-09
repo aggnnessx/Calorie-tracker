@@ -107,14 +107,25 @@ $proteinLeft = $leftByLabel['Protein'];
 <section class="stack" id="today-menu" aria-labelledby="menu-heading">
     <?php
     $categoryId = (int) ($categoryId ?? 0);
+    $meal = (string) ($meal ?? '');
     $hideUnsafe = (bool) ($hideUnsafe ?? false);
     $menu = $menu ?? ['items' => []];
     $categories = $categories ?? [];
     $signedIn = (bool) ($signedIn ?? false);
     $items = $menu['items'] ?? [];
-    $emptyMessage = ($categoryId > 0 || $hideUnsafe)
-        ? 'No dishes match that filter.'
-        : 'No dishes in the cafeteria catalog';
+    $mealLabels = [
+        'breakfast' => 'Breakfast',
+        'lunch' => 'Lunch',
+        'dinner' => 'Dinner',
+        'snack' => 'Snack',
+    ];
+    if ($categoryId > 0 || $hideUnsafe) {
+        $emptyMessage = 'No dishes match that filter.';
+    } elseif ($meal !== '') {
+        $emptyMessage = 'No dishes for this meal';
+    } else {
+        $emptyMessage = 'No dishes in the cafeteria catalog';
+    }
     ?>
     <div>
         <p class="eyebrow">Cafeteria</p>
@@ -122,6 +133,15 @@ $proteinLeft = $leftByLabel['Protein'];
         <p class="lead">Every active dish in the cafeteria. Portions match one serving.</p>
     </div>
     <form class="menu-filters" action="<?= e(url('/')) ?>" method="get">
+        <div class="form__field">
+            <label class="form__label" for="menu-meal">Meal</label>
+            <select class="form__select" id="menu-meal" name="meal">
+                <option value="">All</option>
+                <?php foreach ($mealLabels as $value => $label): ?>
+                    <option value="<?= e($value) ?>"<?= $meal === $value ? ' selected' : '' ?>><?= e($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
         <div class="form__field">
             <label class="form__label" for="menu-category">Category</label>
             <select class="form__select" id="menu-category" name="category">

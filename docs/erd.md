@@ -13,6 +13,7 @@ erDiagram
     allergens ||--o{ food_allergens : tagged
     food_categories ||--o{ food_items : groups
     food_items ||--o{ food_allergens : contains
+    food_items ||--o{ food_meal_slots : served
     food_items ||--o{ meal_log_items : snapped
     meal_logs ||--o{ meal_log_items : contains
 
@@ -73,6 +74,11 @@ erDiagram
         decimal carbs_g
         decimal fat_g
         bool is_active
+        string image_path
+    }
+    food_meal_slots {
+        int food_item_id FK
+        string meal_type
     }
     food_allergens {
         int food_item_id FK

@@ -829,6 +829,31 @@ h3 {
     background: var(--color-primary-dark);
 }
 
+.food-card__lead {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.food-card__photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #fff7ed;
+}
+
+.food-card--wide .food-card__lead {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+}
+
+.food-card--wide .food-card__photo {
+    width: 96px;
+    height: 96px;
+    aspect-ratio: 1;
+}
+
 .food-card__name {
     margin: 0;
     font-family: var(--font-heading);
@@ -1414,6 +1439,38 @@ dialog.add-dialog {
 
 dialog.add-dialog::backdrop {
     background: rgba(31, 20, 15, 0.45);
+}
+
+.dish-picker {
+    display: grid;
+    gap: 8px;
+    max-height: 16rem;
+    margin: 12px 0;
+    overflow: auto;
+}
+
+.dish-picker__row {
+    display: grid;
+    grid-template-columns: auto 48px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.dish-picker__row img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #fff7ed;
+}
+
+.dish-picker__text {
+    min-width: 0;
+    font-size: 0.95rem;
+    line-height: 1.3;
 }
 
 @media (min-width: 768px) {

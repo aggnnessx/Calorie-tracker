@@ -16,6 +16,7 @@ The planner builds a plate from the cafeteria catalog. Every active dish is avai
 A dish is ignored when any of these are true:
 
 - It is not active in the catalog.
+- It is not served at the meal selected on the form.
 - One of its allergens is on the student’s profile.
 - One cafeteria portion has more calories than the calories still left.
 
@@ -55,4 +56,4 @@ A `budget` field is rejected. The planner does not take one.
 
 ## Logging a plate
 
-`POST /api/planner/log` writes the chosen dish ids into one meal at one portion each. It opens a transaction, checks again that every dish is still active, and rolls the whole plate back if any dish fails. The diary line copies the name, calories, and macros at that moment.
+`POST /api/planner/log` writes the chosen dish ids into one meal at one portion each. It opens a transaction, checks again that every dish is still active and served at that meal, and rolls the whole plate back if any dish fails. The diary line copies the name, calories, and macros at that moment.

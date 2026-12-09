@@ -41,7 +41,7 @@ register_shutdown_function(static function () use ($pdo, $userId, &$foodId): voi
 });
 
 $foods = new FoodRepository($pdo);
-$categoryId = $foods->categories()[0]['id'];
+$categoryId = (int) $pdo->query("SELECT id FROM food_categories WHERE name = 'Main'")->fetchColumn();
 $foodId = $foods->create([
     'category_id' => $categoryId,
     'name' => 'Diary plov ' . bin2hex(random_bytes(2)),
@@ -123,5 +123,11 @@ assert_true($diary->totals($userId, $date)['calories'] === 0.0, 'totals drop to 
 $blocked = $diary->add($userId, $date, 'lunch', $foodId, '9');
 assert_true(!$blocked['ok'], 'unknown portion is rejected');
 assert_true(!$diary->delete($userId, 999999), 'another user line cannot be deleted by a missing id');
+
+$plovId = (int) $pdo->query("SELECT id FROM food_items WHERE name = 'Plov'")->fetchColumn();
+$breakfastPlov = $diary->add($userId, '2099-06-03', 'breakfast', $plovId, '1');
+assert_true(!$breakfastPlov['ok'] && str_contains($breakfastPlov['error'], 'not served at this meal'), 'breakfast refuses plov');
+$lunchPlov = $diary->add($userId, '2099-06-03', 'lunch', $plovId, '1');
+assert_true($lunchPlov['ok'], 'lunch accepts active plov without a daily menu');
 
 echo "All diary checks passed\n";
