@@ -77,7 +77,6 @@ final class ProfileController
             'activity_level' => (string) ($profile['activity_level'] ?? ''),
             'fitness_goal' => (string) ($profile['fitness_goal'] ?? ''),
             'allergens' => array_map('strval', $profiles->allergenIds($userId)),
-            'daily_budget' => '0',
         ], [], GoalRepository::make()->latest($userId));
     }
 
@@ -113,8 +112,7 @@ final class ProfileController
             ->required('activity_level', 'Activity')
             ->enum('activity_level', self::ACTIVITIES)
             ->required('fitness_goal', 'Goal')
-            ->enum('fitness_goal', self::GOALS)
-            ->range('daily_budget', 0, 5000);
+            ->enum('fitness_goal', self::GOALS);
 
         $today = date('Y-m-d');
         $age = null;
@@ -260,7 +258,6 @@ final class ProfileController
             'weight_kg' => $validator->value('weight_kg'),
             'activity_level' => $validator->value('activity_level'),
             'fitness_goal' => $validator->value('fitness_goal'),
-            'daily_budget' => $validator->value('daily_budget') === '' ? '0' : $validator->value('daily_budget'),
             'allergens' => array_map('strval', $allergenIds),
         ];
     }

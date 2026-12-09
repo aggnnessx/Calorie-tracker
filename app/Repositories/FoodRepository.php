@@ -29,7 +29,7 @@ final class FoodRepository
     /** @return list<array<string, mixed>> */
     public function search(string $query): array
     {
-        $sql = 'SELECT f.id, f.name, f.portion_label, f.calories, f.protein_g, f.base_price, f.is_active, f.image_path,
+        $sql = 'SELECT f.id, f.name, f.portion_label, f.calories, f.protein_g, f.is_active, f.image_path,
                        c.name AS category_name
                 FROM food_items f
                 JOIN food_categories c ON c.id = f.category_id';
@@ -58,7 +58,7 @@ final class FoodRepository
     {
         $stmt = $this->pdo->prepare(
             'SELECT id, category_id, name, description, image_path, portion_label, portion_grams,
-                    calories, protein_g, carbs_g, fat_g, base_price, is_active
+                    calories, protein_g, carbs_g, fat_g, is_active
              FROM food_items
              WHERE id = :id
              LIMIT 1'
@@ -111,10 +111,10 @@ final class FoodRepository
         $stmt = $this->pdo->prepare(
             'INSERT INTO food_items
                 (category_id, name, description, image_path, portion_label, portion_grams,
-                 calories, protein_g, carbs_g, fat_g, base_price, is_active)
+                 calories, protein_g, carbs_g, fat_g, is_active)
              VALUES
                 (:category_id, :name, :description, :image_path, :portion_label, :portion_grams,
-                 :calories, :protein_g, :carbs_g, :fat_g, :base_price, :is_active)'
+                 :calories, :protein_g, :carbs_g, :fat_g, :is_active)'
         );
         $data['image_path'] = self::DEFAULT_IMAGE;
         $stmt->execute($data);
@@ -136,7 +136,7 @@ final class FoodRepository
              SET category_id = :category_id, name = :name, description = :description,
                  portion_label = :portion_label, portion_grams = :portion_grams,
                  calories = :calories, protein_g = :protein_g, carbs_g = :carbs_g, fat_g = :fat_g,
-                 base_price = :base_price, is_active = :is_active
+                 is_active = :is_active
              WHERE id = :id'
         );
         $stmt->execute($data);

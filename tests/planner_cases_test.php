@@ -42,20 +42,14 @@ $names = static function (array $plate): array {
     return array_map(static fn (array $item): string => (string) $item['name'], $plate['items']);
 };
 
-assert_same(array_keys($byKind), ['best', 'cheapest', 'protein'], 'P1 returns best match, cheapest, and highest protein');
+assert_same(array_keys($byKind), ['best', 'protein'], 'P1 returns best match and highest protein');
+assert_same(isset($byKind['cheapest']), false, 'P1 does not return a cheapest plate');
 assert_same($names($byKind['best']), ['Chicken', 'Salad', 'Apple'], 'P1 best match follows the weighted score');
 assert_same($byKind['best']['title'], 'Best match', 'P1 best match is labeled');
-
-assert_same($names($byKind['cheapest']), ['Apple', 'Salad', 'Bread'], 'P2 cheapest starts with the lowest prices');
-assert_same($byKind['cheapest']['totals']['price'] < $byKind['best']['totals']['price'], true, 'P2 cheapest costs less than the best match');
+assert_same(isset($byKind['best']['totals']['price']), false, 'P1 plate totals have no price');
 
 assert_same($names($byKind['protein']), ['Chicken', 'Bread'], 'P3 highest protein leads with the richest dish');
-assert_same(
-    $byKind['protein']['totals']['protein_g'] > $byKind['best']['totals']['protein_g']
-        && $byKind['protein']['totals']['protein_g'] > $byKind['cheapest']['totals']['protein_g'],
-    true,
-    'P3 highest protein beats the other plates'
-);
+assert_same($byKind['protein']['totals']['protein_g'] > $byKind['best']['totals']['protein_g'], true, 'P3 highest protein beats the best match');
 
 $seen = [];
 foreach ($plates as $plate) {
@@ -67,15 +61,18 @@ assert_same(in_array('Kefir', $seen, true), false, 'P4 an allergen on the profil
 assert_same(in_array('Sold out soup', $seen, true), false, 'P5 a sold-out dish is left off every plate');
 assert_same(in_array('Feast', $seen, true), false, 'P6 a dish over the calories left is left off every plate');
 
-$tooPoor = $limits;
-$tooPoor['remaining_budget'] = 3;
-$poor = $planner->explain(true, true, $foods, $tooPoor);
-assert_same($poor['message'], PlannerService::BUDGET_LOW, 'P7 a budget below every dish is explained');
-assert_same($poor['results'], [], 'P7 a budget below every dish returns no plates');
+$ignoredBudget = $limits;
+$ignoredBudget['remaining_budget'] = 3;
+$poor = $planner->explain(true, $foods, $ignoredBudget);
+$poorKinds = array_map(static fn (array $plate): string => (string) $plate['kind'], $poor['results']);
+assert_same($poor['message'], '', 'P7 a budget value does not block the catalog');
+assert_same(in_array('cheapest', $poorKinds, true), false, 'P7 the planner does not return cheapest');
+assert_same(\App\Controllers\PlannerController::rejectedBudget('3'), 'The planner does not take a budget.', 'P7 a posted budget is rejected');
+assert_same(\App\Controllers\PlannerController::rejectedBudget(''), null, 'P7 a blank budget is the same as omitting it');
 
 $noneLeft = $limits;
 $noneLeft['remaining_calories'] = 0;
-$empty = $planner->explain(true, true, $foods, $noneLeft);
+$empty = $planner->explain(true, $foods, $noneLeft);
 assert_same($empty['message'], PlannerService::NO_CALORIES, 'P8 no calories left is explained');
 assert_same($empty['results'], [], 'P8 no calories left returns no plates');
 

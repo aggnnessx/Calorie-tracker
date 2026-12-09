@@ -20,12 +20,11 @@ final class PageController
             redirect('/onboarding');
         }
 
-        $date = MenuService::normalizeDate((string) ($_GET['date'] ?? '')) ?? date('Y-m-d');
+        $today = date('Y-m-d');
         $categoryId = (int) ($_GET['category'] ?? 0);
         $hideUnsafe = isset($_GET['hide']) && (string) $_GET['hide'] === '1';
         $user = AuthService::user();
         $menu = MenuService::make()->studentMenu(
-            $date,
             $user === null ? null : (int) $user['id'],
             $categoryId > 0 ? $categoryId : null,
             $hideUnsafe && $user !== null
@@ -33,18 +32,18 @@ final class PageController
 
         $goal = null;
         $remaining = null;
-        $eaten = ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0, 'price_paid' => 0.0];
+        $eaten = ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0];
         if ($user !== null) {
             $diary = DiaryService::make();
             $goal = GoalRepository::make()->latest((int) $user['id']);
-            $eaten = $diary->totals((int) $user['id'], $date);
-            $remaining = $diary->remaining((int) $user['id'], $date, $goal);
+            $eaten = $diary->totals((int) $user['id'], $today);
+            $remaining = $diary->remaining((int) $user['id'], $today, $goal);
         }
 
         View::render('home.php', [
             'title' => 'Menu',
             'currentNav' => 'menu',
-            'menuDate' => $date,
+            'menuDate' => $today,
             'categoryId' => $categoryId,
             'hideUnsafe' => $hideUnsafe,
             'menu' => $menu,
@@ -63,7 +62,6 @@ final class PageController
         }
 
         $id = (int) ($_GET['id'] ?? 0);
-        $date = MenuService::normalizeDate((string) ($_GET['date'] ?? '')) ?? date('Y-m-d');
         $menus = MenuRepository::make();
         $food = $menus->food($id);
         if ($food === null) {
@@ -88,14 +86,10 @@ final class PageController
                 $warning[] = $allergen['name'];
             }
         }
-        $published = $menus->publishedFood($date, $id);
-
         View::render('food.php', [
             'title' => (string) $food['name'],
             'currentNav' => 'menu',
             'food' => $food,
-            'menuDate' => $date,
-            'dayPrice' => $published['price'] ?? null,
             'warning' => $warning,
         ]);
     }

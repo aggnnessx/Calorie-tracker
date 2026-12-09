@@ -55,7 +55,6 @@ $saved = $controller->saveForUser($userId, [
     'activity_level' => 'moderate',
     'fitness_goal' => 'maintenance',
     'allergens' => [(string) $allergenId, '99999'],
-    'daily_budget' => '200',
 ]);
 
 assert_true($saved['ok'], 'onboarding save succeeds');

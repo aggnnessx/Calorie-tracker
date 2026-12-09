@@ -56,12 +56,11 @@ final class PlannerController
                 'results' => [],
             ], 422);
         }
-        $budget = $this->budget($input['budget'] ?? null);
-        if ($budget === false) {
+        if (self::rejectedBudget($input['budget'] ?? null) !== null) {
             json_response([
                 'ok' => false,
-                'error' => 'Enter a budget between 0 and 100000, or leave it blank.',
-                'message' => 'Enter a budget between 0 and 100000, or leave it blank.',
+                'error' => 'The planner does not take a budget.',
+                'message' => 'The planner does not take a budget.',
                 'results' => [],
             ], 422);
         }
@@ -76,14 +75,13 @@ final class PlannerController
         }
 
         $goal = GoalRepository::make()->latest($userId);
-        $menu = MenuService::make()->studentMenu($date, $userId, null, false);
+        $menu = MenuService::make()->studentMenu($userId, null, false);
         $diary = DiaryService::make();
         $remaining = $goal === null ? null : $diary->remaining($userId, $date, $goal);
         $limits = [
             'allergen_ids' => ProfileRepository::make()->allergenIds($userId),
             'remaining_calories' => $calories ?? ($remaining['calories'] ?? 0),
             'remaining_protein' => $remaining['protein_g'] ?? 0,
-            'remaining_budget' => $budget,
         ];
 
         $foods = [];
@@ -99,13 +97,12 @@ final class PlannerController
                 'protein_g' => (float) ($item['protein_g'] ?? 0),
                 'carbs_g' => (float) ($item['carbs_g'] ?? 0),
                 'fat_g' => (float) ($item['fat_g'] ?? 0),
-                'price' => (float) ($item['price'] ?? 0),
-                'is_available' => !empty($item['is_available']),
+                'is_available' => true,
                 'allergen_ids' => $allergenIds,
             ];
         }
 
-        $plan = (new PlannerService())->explain($menu['published'], $goal !== null, $foods, $limits);
+        $plan = (new PlannerService())->explain($goal !== null, $foods, $limits);
         json_response([
             'ok' => true,
             'error' => '',
@@ -114,17 +111,14 @@ final class PlannerController
         ]);
     }
 
-    /** @return float|null|false null means no limit, false means the value is invalid */
-    private function budget(mixed $value): float|null|false
+    /** A non-blank budget is refused. Blank means the field was not sent. */
+    public static function rejectedBudget(mixed $value): ?string
     {
-        if ($value === null || $value === '') {
+        if ($value === null || (is_string($value) && trim($value) === '')) {
             return null;
         }
-        if (!is_numeric($value) || (float) $value < 0 || (float) $value > 100000) {
-            return false;
-        }
 
-        return round((float) $value, 2);
+        return 'The planner does not take a budget.';
     }
 
     /** @return string|false */

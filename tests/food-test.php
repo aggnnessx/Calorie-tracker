@@ -47,7 +47,6 @@ $id = $foods->create([
     'protein_g' => 18.5,
     'carbs_g' => 40,
     'fat_g' => 12,
-    'base_price' => 90,
     'is_active' => 1,
 ], [$allergens[0]['id']]);
 
@@ -69,7 +68,6 @@ $foods->update($id, [
     'protein_g' => 20,
     'carbs_g' => 42,
     'fat_g' => 14,
-    'base_price' => 100,
     'is_active' => 1,
 ], []);
 

@@ -80,7 +80,7 @@ final class DiaryController
         $userId = (int) ($user['id'] ?? 0);
         $diaryService = DiaryService::make();
         $diary = $diaryService->day($userId, $date);
-        $menu = MenuService::make()->studentMenu($date, $userId, null, false);
+        $menu = MenuService::make()->studentMenu($userId, null, false);
         $goal = GoalRepository::make()->latest($userId);
         $remaining = $diaryService->remaining($userId, $date, $goal);
         $day = new DateTimeImmutable($date);
@@ -94,7 +94,6 @@ final class DiaryController
             'meals' => $diary['meals'],
             'totals' => $diary['totals'],
             'menuItems' => $menu['items'],
-            'menuPublished' => $menu['published'],
             'goal' => $goal,
             'remaining' => $remaining,
             'servings' => DiaryService::SERVINGS,

@@ -119,8 +119,6 @@ final class Csrf
             '/diary/update',
             '/diary/delete',
             '/admin/foods/save',
-            '/admin/menu/save',
-            '/admin/menu/copy',
         ], true);
     }
 }

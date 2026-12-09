@@ -93,7 +93,6 @@ $markedId = $foods->create([
     'protein_g' => 0,
     'carbs_g' => 10,
     'fat_g' => 0,
-    'base_price' => 10,
     'is_active' => 1,
 ], []);
 $plainId = $foods->create([
@@ -106,7 +105,6 @@ $plainId = $foods->create([
     'protein_g' => 4,
     'carbs_g' => 40,
     'fat_g' => 1,
-    'base_price' => 15,
     'is_active' => 1,
 ], []);
 
