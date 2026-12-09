@@ -41,7 +41,7 @@ final class MealLogRepository
             'snack' => [],
         ];
         $stmt = $this->pdo->prepare(
-            'SELECT i.id, i.food_item_id, i.food_name, i.servings, i.calories, i.protein_g, i.carbs_g, i.fat_g, i.price_paid,
+            'SELECT i.id, i.food_item_id, i.food_name, i.servings, i.calories, i.protein_g, i.carbs_g, i.fat_g,
                     l.meal_type
              FROM meal_log_items i
              JOIN meal_logs l ON l.id = i.meal_log_id
@@ -60,15 +60,14 @@ final class MealLogRepository
         return $grouped;
     }
 
-    /** @return array{calories: float, protein_g: float, carbs_g: float, fat_g: float, price_paid: float} */
+    /** @return array{calories: float, protein_g: float, carbs_g: float, fat_g: float} */
     public function totals(int $userId, string $date): array
     {
         $stmt = $this->pdo->prepare(
             'SELECT COALESCE(SUM(i.calories), 0) AS calories,
                     COALESCE(SUM(i.protein_g), 0) AS protein_g,
                     COALESCE(SUM(i.carbs_g), 0) AS carbs_g,
-                    COALESCE(SUM(i.fat_g), 0) AS fat_g,
-                    COALESCE(SUM(i.price_paid), 0) AS price_paid
+                    COALESCE(SUM(i.fat_g), 0) AS fat_g
              FROM meal_log_items i
              JOIN meal_logs l ON l.id = i.meal_log_id
              WHERE l.user_id = :user_id AND l.log_date = :log_date'
@@ -81,7 +80,6 @@ final class MealLogRepository
             'protein_g' => (float) ($row['protein_g'] ?? 0),
             'carbs_g' => (float) ($row['carbs_g'] ?? 0),
             'fat_g' => (float) ($row['fat_g'] ?? 0),
-            'price_paid' => (float) ($row['price_paid'] ?? 0),
         ];
     }
 
@@ -113,16 +111,16 @@ final class MealLogRepository
     }
 
     /**
-     * @param array{food_item_id: int|null, food_name: string, servings: string, calories: float, protein_g: float, carbs_g: float, fat_g: float, price_paid: float} $line
+     * @param array{food_item_id: int|null, food_name: string, servings: string, calories: float, protein_g: float, carbs_g: float, fat_g: float} $line
      */
     public function addItem(int $userId, string $date, string $mealType, array $line): int
     {
         $mealId = $this->ensureMeal($userId, $date, $mealType);
         $stmt = $this->pdo->prepare(
             'INSERT INTO meal_log_items
-                (meal_log_id, food_item_id, food_name, servings, calories, protein_g, carbs_g, fat_g, price_paid)
+                (meal_log_id, food_item_id, food_name, servings, calories, protein_g, carbs_g, fat_g)
              VALUES
-                (:meal_log_id, :food_item_id, :food_name, :servings, :calories, :protein_g, :carbs_g, :fat_g, :price_paid)'
+                (:meal_log_id, :food_item_id, :food_name, :servings, :calories, :protein_g, :carbs_g, :fat_g)'
         );
         $stmt->execute([
             'meal_log_id' => $mealId,
@@ -133,7 +131,6 @@ final class MealLogRepository
             'protein_g' => $line['protein_g'],
             'carbs_g' => $line['carbs_g'],
             'fat_g' => $line['fat_g'],
-            'price_paid' => $line['price_paid'],
         ]);
 
         return (int) $this->pdo->lastInsertId();
@@ -143,7 +140,7 @@ final class MealLogRepository
     public function findItem(int $userId, int $itemId): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT i.id, i.food_item_id, i.food_name, i.servings, i.calories, i.protein_g, i.carbs_g, i.fat_g, i.price_paid,
+            'SELECT i.id, i.food_item_id, i.food_name, i.servings, i.calories, i.protein_g, i.carbs_g, i.fat_g,
                     l.meal_type, l.log_date
              FROM meal_log_items i
              JOIN meal_logs l ON l.id = i.meal_log_id
@@ -156,13 +153,13 @@ final class MealLogRepository
         return $row ?: null;
     }
 
-    public function updateServings(int $userId, int $itemId, string $servings, float $calories, float $protein, float $carbs, float $fat, float $price): bool
+    public function updateServings(int $userId, int $itemId, string $servings, float $calories, float $protein, float $carbs, float $fat): bool
     {
         $stmt = $this->pdo->prepare(
             'UPDATE meal_log_items i
              JOIN meal_logs l ON l.id = i.meal_log_id
              SET i.servings = :servings, i.calories = :calories, i.protein_g = :protein_g,
-                 i.carbs_g = :carbs_g, i.fat_g = :fat_g, i.price_paid = :price_paid
+                 i.carbs_g = :carbs_g, i.fat_g = :fat_g
              WHERE i.id = :id AND l.user_id = :user_id'
         );
         $stmt->execute([
@@ -171,7 +168,6 @@ final class MealLogRepository
             'protein_g' => $protein,
             'carbs_g' => $carbs,
             'fat_g' => $fat,
-            'price_paid' => $price,
             'id' => $itemId,
             'user_id' => $userId,
         ]);

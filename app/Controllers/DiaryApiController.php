@@ -135,7 +135,6 @@ final class DiaryApiController
             'protein_g' => (float) $item['protein_g'],
             'carbs_g' => (float) $item['carbs_g'],
             'fat_g' => (float) $item['fat_g'],
-            'price_paid' => (float) $item['price_paid'],
         ];
     }
 }

@@ -64,9 +64,7 @@ final class FoodController
             ->required('carbs_g', 'Carbs')
             ->range('carbs_g', 0, 500)
             ->required('fat_g', 'Fat')
-            ->range('fat_g', 0, 500)
-            ->required('base_price', 'Price')
-            ->range('base_price', 0, 100000);
+            ->range('fat_g', 0, 500);
 
         $grams = $validator->value('portion_grams');
         if ($grams !== '') {
@@ -95,7 +93,6 @@ final class FoodController
             'protein_g' => $validator->value('protein_g'),
             'carbs_g' => $validator->value('carbs_g'),
             'fat_g' => $validator->value('fat_g'),
-            'base_price' => $validator->value('base_price'),
             'is_active' => isset($_POST['is_active']) ? '1' : '0',
             'allergens' => array_map('strval', $allergenIds),
         ];
@@ -115,7 +112,6 @@ final class FoodController
             'protein_g' => $old['protein_g'],
             'carbs_g' => $old['carbs_g'],
             'fat_g' => $old['fat_g'],
-            'base_price' => $old['base_price'],
             'is_active' => $old['is_active'] === '1' ? 1 : 0,
         ];
 
@@ -147,7 +143,6 @@ final class FoodController
             'protein_g' => '',
             'carbs_g' => '',
             'fat_g' => '',
-            'base_price' => '0',
             'is_active' => '1',
             'allergens' => [],
         ];
@@ -170,7 +165,6 @@ final class FoodController
             'protein_g' => (string) $food['protein_g'],
             'carbs_g' => (string) $food['carbs_g'],
             'fat_g' => (string) $food['fat_g'],
-            'base_price' => (string) $food['base_price'],
             'is_active' => (string) $food['is_active'],
             'allergens' => array_map('strval', $allergenIds),
         ];

@@ -40,7 +40,11 @@ assert_contains($html, 'name="weight_kg"', 'weight field');
 assert_contains($html, 'name="activity_level"', 'activity field');
 assert_contains($html, 'name="fitness_goal"', 'goal field');
 assert_contains($html, 'name="allergens[]"', 'allergen field');
-assert_contains($html, 'name="daily_budget"', 'budget field');
+if (str_contains($html, 'daily_budget') || str_contains($html, 'som')) {
+    fwrite(STDERR, "FAIL budget field is gone\n");
+    exit(1);
+}
+echo "PASS budget field is gone\n";
 assert_contains($html, 'id="onboarding-next"', 'next button');
 assert_contains($html, 'id="onboarding-back"', 'back button');
 assert_contains($html, 'onboarding.js', 'step script');

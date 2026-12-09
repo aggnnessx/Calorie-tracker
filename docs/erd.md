@@ -1,6 +1,6 @@
 # Entity relationship diagram
 
-The MySQL database is `uca_nutrition`. Money is som. A diary line keeps its own calories and price so a later menu edit does not rewrite history.
+The MySQL database is `uca_nutrition`. A diary line keeps its own name, calories, and macros so a later catalog edit does not rewrite history.
 
 ```mermaid
 erDiagram
@@ -13,9 +13,7 @@ erDiagram
     allergens ||--o{ food_allergens : tagged
     food_categories ||--o{ food_items : groups
     food_items ||--o{ food_allergens : contains
-    food_items ||--o{ daily_menu_items : offered
     food_items ||--o{ meal_log_items : snapped
-    daily_menus ||--o{ daily_menu_items : lists
     meal_logs ||--o{ meal_log_items : contains
 
     users {
@@ -74,23 +72,11 @@ erDiagram
         decimal protein_g
         decimal carbs_g
         decimal fat_g
-        decimal base_price
+        bool is_active
     }
     food_allergens {
         int food_item_id FK
         int allergen_id FK
-    }
-    daily_menus {
-        int id PK
-        date menu_date UK
-        bool is_published
-    }
-    daily_menu_items {
-        int id PK
-        int menu_id FK
-        int food_item_id FK
-        decimal price
-        bool is_available
     }
     meal_logs {
         int id PK
@@ -105,6 +91,8 @@ erDiagram
         string food_name
         decimal servings
         decimal calories
-        decimal price_paid
+        decimal protein_g
+        decimal carbs_g
+        decimal fat_g
     }
 ```

@@ -18,7 +18,7 @@ final class DashboardController
         $goal = $user === null ? null : GoalRepository::make()->latest($userId);
         $diary = DiaryService::make();
         $today = date('Y-m-d');
-        $emptyEaten = ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0, 'price_paid' => 0.0];
+        $emptyEaten = ['calories' => 0.0, 'protein_g' => 0.0, 'carbs_g' => 0.0, 'fat_g' => 0.0];
         $eaten = $user === null ? $emptyEaten : $diary->totals($userId, $today);
         $remaining = $user === null ? null : $diary->remaining($userId, $today, $goal);
         $meals = $user === null
@@ -31,7 +31,6 @@ final class DashboardController
             'goal' => $goal,
             'eaten' => $eaten,
             'remaining' => $remaining,
-            'spent' => (float) $eaten['price_paid'],
             'meals' => $meals,
             'today' => $today,
         ]);

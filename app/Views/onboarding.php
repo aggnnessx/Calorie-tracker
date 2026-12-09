@@ -90,8 +90,8 @@ $checked = static function (string $name, string $value) use ($old): string {
     </section>
 
     <section class="step" data-step="3" hidden>
-        <h2 class="card__title">Allergies and budget</h2>
-        <p class="card__text">Skip any allergen you can eat. Budget is a daily limit in som.</p>
+        <h2 class="card__title">Allergies</h2>
+        <p class="card__text">Skip any allergen you can eat.</p>
         <div class="form">
             <fieldset class="form__field">
                 <legend class="form__label">Allergens</legend>
@@ -108,11 +108,6 @@ $checked = static function (string $name, string $value) use ($old): string {
                     <?php endforeach; ?>
                 </div>
             </fieldset>
-            <div class="form__field">
-                <label class="form__label" for="daily_budget">Daily food budget (som)</label>
-                <input class="form__input" id="daily_budget" name="daily_budget" type="number" min="0" max="5000" step="10" value="<?= e((string) ($old['daily_budget'] ?? '0')) ?>" required>
-                <p class="form__hint">Use 0 if you only eat the free cafeteria line.</p>
-            </div>
         </div>
     </section>
 

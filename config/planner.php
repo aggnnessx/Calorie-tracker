@@ -6,8 +6,7 @@ declare(strict_types=1);
 return [
     'max_items' => 4,
     'weights' => [
-        'protein' => 0.5,
-        'calories' => 0.3,
-        'price' => 0.2,
+        'protein' => 0.6,
+        'calories' => 0.4,
     ],
 ];

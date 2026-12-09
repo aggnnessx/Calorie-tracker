@@ -4,7 +4,7 @@ Reviewed the PHP that talks to MySQL, the views that print data, and the session
 
 ## Checklist
 
-- [x] Prepared statements. PDO uses real prepares (`ATTR_EMULATE_PREPARES` is false). User values are bound, including search text, emails, dates, prices, and ids. `query()` is only used for the fixed category and allergen lists.
+- [x] Prepared statements. PDO uses real prepares (`ATTR_EMULATE_PREPARES` is false). User values are bound, including search text, emails, dates, portions, and ids. `query()` is only used for the fixed category and allergen lists.
 - [x] The `IN (...)` list in `MenuRepository` is built from generated placeholders. The bound values are integers that already came from the database.
 - [x] Ids from the query string are cast to int. Dates go through `MenuService::normalizeDate` and are rejected unless they are a real `Y-m-d`.
 - [x] Output escaping. Views print text with `e()`, which runs `htmlspecialchars`. JSON embedded in a page uses the `JSON_HEX_*` flags.

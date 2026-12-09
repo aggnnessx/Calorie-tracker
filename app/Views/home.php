@@ -36,9 +36,9 @@ $proteinLeft = $leftByLabel['Protein'];
     <div class="hero__copy">
         <p class="eyebrow">Campus cafeteria</p>
         <h1 class="page-title">Plan today’s meals</h1>
-        <p class="lead">Pick dishes from the published cafeteria line. Each card shows that day’s price plus the calories and macros.</p>
+        <p class="lead">Pick any dish from the cafeteria catalog. Each card shows the calories and macros for one serving.</p>
         <div class="hero__actions">
-            <a class="btn btn--primary" href="#today-menu">See today’s menu</a>
+            <a class="btn btn--primary" href="#today-menu">See the menu</a>
             <a class="btn btn--ghost" href="#log-meal">Log what you ate</a>
         </div>
     </div>
@@ -82,7 +82,7 @@ $proteinLeft = $leftByLabel['Protein'];
 <div class="grid-2">
     <section class="card card--feature" id="log-meal">
         <h2 class="card__title">Log a meal</h2>
-        <p class="card__text">Add a published dish to breakfast, lunch, dinner, or a snack. The diary keeps that moment’s calories, macros, and price, and the totals above follow the portions you save.</p>
+        <p class="card__text">Add a catalog dish to breakfast, lunch, dinner, or a snack. The diary keeps that moment’s calories and macros, and the totals above follow the portions you save.</p>
         <a class="btn btn--primary" href="<?= e(url('/diary')) ?>">Open the diary</a>
     </section>
 
@@ -106,27 +106,22 @@ $proteinLeft = $leftByLabel['Protein'];
 
 <section class="stack" id="today-menu" aria-labelledby="menu-heading">
     <?php
-    $menuDate = (string) ($menuDate ?? date('Y-m-d'));
     $categoryId = (int) ($categoryId ?? 0);
     $hideUnsafe = (bool) ($hideUnsafe ?? false);
-    $menu = $menu ?? ['published' => false, 'items' => []];
+    $menu = $menu ?? ['items' => []];
     $categories = $categories ?? [];
     $signedIn = (bool) ($signedIn ?? false);
     $items = $menu['items'] ?? [];
-    $emptyMessage = empty($menu['published'])
-        ? 'The cafeteria has not published a menu for this date.'
-        : 'No dishes match that filter.';
+    $emptyMessage = ($categoryId > 0 || $hideUnsafe)
+        ? 'No dishes match that filter.'
+        : 'No dishes in the cafeteria catalog';
     ?>
     <div>
-        <p class="eyebrow">On the line</p>
-        <h2 id="menu-heading">Today’s menu</h2>
-        <p class="lead">Published dishes for the date you pick. Portions match the cafeteria serving.</p>
+        <p class="eyebrow">Cafeteria</p>
+        <h2 id="menu-heading">The menu</h2>
+        <p class="lead">Every active dish in the cafeteria. Portions match one serving.</p>
     </div>
     <form class="menu-filters" action="<?= e(url('/')) ?>" method="get">
-        <div class="form__field">
-            <label class="form__label" for="menu-day">Date</label>
-            <input class="form__input" id="menu-day" name="date" type="date" value="<?= e($menuDate) ?>">
-        </div>
         <div class="form__field">
             <label class="form__label" for="menu-category">Category</label>
             <select class="form__select" id="menu-category" name="category">

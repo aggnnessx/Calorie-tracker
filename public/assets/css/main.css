@@ -849,7 +849,6 @@ h3 {
 }
 
 .food-card--wide .food-card__name,
-.food-card--wide .food-card__price,
 .food-card--wide .food-card__portion,
 .food-card--wide .card__text {
     color: #fff;
@@ -1272,14 +1271,6 @@ fieldset.form__field {
 .food-card--wide .pill--warn {
     background: rgba(0, 0, 0, 0.28);
     color: #fde68a;
-}
-
-.food-card__price {
-    font-family: var(--font-heading);
-    font-size: 1.75rem;
-    line-height: 1;
-    letter-spacing: 0.02em;
-    color: var(--color-text);
 }
 
 .food-card__name a {

@@ -19,7 +19,6 @@ use App\Controllers\DashboardController;
 use App\Controllers\DiaryApiController;
 use App\Controllers\DiaryController;
 use App\Controllers\FoodController;
-use App\Controllers\MenuController;
 use App\Controllers\PageController;
 use App\Controllers\PlannerController;
 use App\Controllers\ProfileController;
@@ -37,7 +36,6 @@ $dashboard = new DashboardController();
 
 $profile = new ProfileController();
 $foods = new FoodController();
-$dayMenu = new MenuController();
 $diary = new DiaryController();
 $diaryApi = new DiaryApiController();
 $planner = new PlannerController();
@@ -78,8 +76,5 @@ $router->get('/admin/foods', AdminMiddleware::wrap([$foods, 'index']));
 $router->get('/admin/foods/new', AdminMiddleware::wrap([$foods, 'create']));
 $router->get('/admin/foods/edit', AdminMiddleware::wrap([$foods, 'edit']));
 $router->post('/admin/foods/save', AdminMiddleware::wrap([$foods, 'save']));
-$router->get('/admin/menu', AdminMiddleware::wrap([$dayMenu, 'edit']));
-$router->post('/admin/menu/save', AdminMiddleware::wrap([$dayMenu, 'save']));
-$router->post('/admin/menu/copy', AdminMiddleware::wrap([$dayMenu, 'copy']));
 
 $router->dispatch();

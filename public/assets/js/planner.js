@@ -11,7 +11,6 @@
     form.addEventListener('submit', function (event) {
         event.preventDefault();
         var calories = value('calories');
-        var budget = value('budget');
         setBusy(true, 'Planning…');
         setStatus('Planning…', false);
         results.textContent = '';
@@ -19,7 +18,6 @@
         post(api.generateUrl, {
             date: api.date,
             calories: calories,
-            budget: budget,
             meal_type: value('meal_type')
         }).then(function (data) {
             setBusy(false, 'Plan a meal');
@@ -62,7 +60,7 @@
             ids.push(item.id);
             var line = document.createElement('li');
             line.textContent = (item.name || 'Dish') + ' · ' + trimNum(item.calories) + ' kcal · '
-                + trimNum(item.protein_g) + ' g protein · ' + money(item.price);
+                + trimNum(item.protein_g) + ' g protein';
             list.appendChild(line);
         });
         article.appendChild(list);
@@ -73,8 +71,7 @@
         summary.textContent = trimNum(totals.calories) + ' kcal · '
             + trimNum(totals.protein_g) + ' g protein · '
             + trimNum(totals.carbs_g) + ' g carbs · '
-            + trimNum(totals.fat_g) + ' g fat · '
-            + money(totals.price);
+            + trimNum(totals.fat_g) + ' g fat';
         article.appendChild(summary);
 
         var button = document.createElement('button');
@@ -163,10 +160,5 @@
     function trimNum(value) {
         var formatted = Number(value || 0).toFixed(1);
         return formatted.replace(/0+$/, '').replace(/\.$/, '');
-    }
-
-    function money(value) {
-        var formatted = Number(value || 0).toFixed(2);
-        return formatted.replace(/0+$/, '').replace(/\.$/, '') + ' som';
     }
 }());

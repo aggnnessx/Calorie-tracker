@@ -44,7 +44,6 @@ $line = [
     'protein_g' => 20,
     'carbs_g' => 40,
     'fat_g' => 10,
-    'price_paid' => 50,
 ];
 $logs->addItem($userId, '2026-12-08', 'lunch', $line);
 $line['calories'] = 250;

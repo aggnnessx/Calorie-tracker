@@ -6,9 +6,8 @@ $date = (string) ($date ?? date('Y-m-d'));
 $prevDate = (string) ($prevDate ?? $date);
 $nextDate = (string) ($nextDate ?? $date);
 $meals = $meals ?? [];
-$totals = $totals ?? ['calories' => 0, 'protein_g' => 0, 'carbs_g' => 0, 'fat_g' => 0, 'price_paid' => 0];
+$totals = $totals ?? ['calories' => 0, 'protein_g' => 0, 'carbs_g' => 0, 'fat_g' => 0];
 $menuItems = $menuItems ?? [];
-$menuPublished = (bool) ($menuPublished ?? false);
 $goal = is_array($goal ?? null) ? $goal : null;
 $remaining = is_array($remaining ?? null) ? $remaining : null;
 $servings = $servings ?? ['1.00'];
@@ -19,11 +18,6 @@ $labels = [
     'dinner' => 'Dinner',
     'snack' => 'Snack',
 ];
-$money = static function (mixed $price): string {
-    $formatted = number_format((float) $price, 2, '.', '');
-
-    return rtrim(rtrim($formatted, '0'), '.') . ' som';
-};
 $number = static function (mixed $value): string {
     $formatted = number_format((float) $value, 1, '.', '');
 
@@ -39,7 +33,7 @@ $portionLabel = static function (mixed $value): string {
     <div class="hero__copy">
         <p class="eyebrow">Diary</p>
         <h1 class="page-title"><?= e((new DateTimeImmutable($date))->format('D, j M')) ?></h1>
-        <p class="lead">Add a dish from the published menu. The line keeps the name, calories, macros, and price from the moment you add it.</p>
+        <p class="lead">Add a dish from the cafeteria catalog. The line keeps the name, calories, and macros from the moment you add it.</p>
         <div class="date-nav">
             <a class="btn btn--ghost" href="<?= e(url('/diary?date=' . $prevDate)) ?>">Previous</a>
             <form class="date-nav__form" action="<?= e(url('/diary')) ?>" method="get">
@@ -73,10 +67,6 @@ $portionLabel = static function (mixed $value): string {
         <span class="macro__value" id="diary-fat"><?= e($number($totals['fat_g'])) ?> g</span>
         <p class="macro__meta" id="diary-fat-meta"><?= $remaining === null ? '' : e($number($remaining['fat_g'])) . ' g still open' ?></p>
     </article>
-    <article class="macro">
-        <span class="macro__label">Spent</span>
-        <span class="macro__value" id="diary-spent"><?= e($money($totals['price_paid'])) ?></span>
-    </article>
 </section>
 
 <?php foreach ($labels as $meal => $label): ?>
@@ -92,7 +82,7 @@ $portionLabel = static function (mixed $value): string {
                 <div>
                     <h3 class="diary-line__name"><?= e((string) $item['food_name']) ?></h3>
                     <?php $portionCount = (float) $item['servings']; ?>
-                    <p class="card__text"><?= e($portionLabel($item['servings'])) ?> <?= $portionCount === 1.0 ? 'portion' : 'portions' ?> · <?= e($number($item['calories'])) ?> kcal · <?= e($money($item['price_paid'])) ?></p>
+                    <p class="card__text"><?= e($portionLabel($item['servings'])) ?> <?= $portionCount === 1.0 ? 'portion' : 'portions' ?> · <?= e($number($item['calories'])) ?> kcal</p>
                 </div>
                 <div class="diary-line__actions">
                 <form class="diary-line__edit" action="<?= e(url('/diary/update')) ?>" method="post">
@@ -131,8 +121,8 @@ $portionLabel = static function (mixed $value): string {
         <input type="hidden" name="meal_type" value="breakfast">
         <h2 class="card__title" id="add-food-title">Add food</h2>
         <p class="form__error add-dialog__error" hidden></p>
-        <?php if (!$menuPublished || $menuItems === []): ?>
-            <p class="card__text">Nothing is published for this date, so there is no dish to add.</p>
+        <?php if ($menuItems === []): ?>
+            <p class="card__text">No dishes in the cafeteria catalog</p>
         <?php else: ?>
             <div class="form__field">
                 <label class="form__label" for="food_id">Dish</label>
@@ -158,7 +148,7 @@ $portionLabel = static function (mixed $value): string {
                 <button class="btn btn--ghost" type="button" data-close-dialog>Cancel</button>
             </div>
         <?php endif; ?>
-        <?php if (!$menuPublished || $menuItems === []): ?>
+        <?php if ($menuItems === []): ?>
             <button class="btn btn--ghost" type="button" data-close-dialog>Close</button>
         <?php endif; ?>
     </form>

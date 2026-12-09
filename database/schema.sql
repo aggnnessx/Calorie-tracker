@@ -70,7 +70,6 @@ CREATE TABLE food_items (
   protein_g DECIMAL(6,1) NOT NULL,
   carbs_g DECIMAL(6,1) NOT NULL,
   fat_g DECIMAL(6,1) NOT NULL,
-  base_price DECIMAL(8,2) NOT NULL CHECK (base_price >= 0),
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (category_id) REFERENCES food_categories(id),
@@ -91,26 +90,6 @@ CREATE TABLE user_allergens (
   PRIMARY KEY (user_id, allergen_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (allergen_id) REFERENCES allergens(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
--- Daily menu
-
-CREATE TABLE daily_menus (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  menu_date DATE NOT NULL UNIQUE,
-  is_published TINYINT(1) NOT NULL DEFAULT 0
-) ENGINE=InnoDB;
-
-CREATE TABLE daily_menu_items (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  menu_id INT UNSIGNED NOT NULL,
-  food_item_id INT UNSIGNED NOT NULL,
-  price DECIMAL(8,2) NOT NULL CHECK (price >= 0),
-  quantity_left SMALLINT UNSIGNED NULL,
-  is_available TINYINT(1) NOT NULL DEFAULT 1,
-  UNIQUE KEY uq_menu_food (menu_id, food_item_id),
-  FOREIGN KEY (menu_id) REFERENCES daily_menus(id) ON DELETE CASCADE,
-  FOREIGN KEY (food_item_id) REFERENCES food_items(id)
 ) ENGINE=InnoDB;
 
 -- Food diary (with snapshots)
@@ -134,7 +113,6 @@ CREATE TABLE meal_log_items (
   protein_g DECIMAL(6,1) NOT NULL,
   carbs_g DECIMAL(6,1) NOT NULL,
   fat_g DECIMAL(6,1) NOT NULL,
-  price_paid DECIMAL(8,2) NOT NULL,
   FOREIGN KEY (meal_log_id) REFERENCES meal_logs(id) ON DELETE CASCADE,
   FOREIGN KEY (food_item_id) REFERENCES food_items(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;

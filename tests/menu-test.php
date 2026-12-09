@@ -32,13 +32,15 @@ try {
     exit(0);
 }
 
-$dates = ['2099-04-01', '2099-04-02', '2099-04-03'];
 $users = new UserRepository($pdo);
 $email = 'menu.' . bin2hex(random_bytes(3)) . '@uca.edu';
 $userId = $users->create($email, password_hash('secret123', PASSWORD_DEFAULT), 'Menu Student');
-register_shutdown_function(static function () use ($pdo, $userId, $dates): void {
+$hiddenId = 0;
+register_shutdown_function(static function () use ($pdo, $userId, &$hiddenId): void {
     $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $userId]);
-    $pdo->exec("DELETE FROM daily_menus WHERE menu_date IN ('2099-04-01','2099-04-02','2099-04-03')");
+    if ($hiddenId > 0) {
+        $pdo->prepare('DELETE FROM food_items WHERE id = :id')->execute(['id' => $hiddenId]);
+    }
 });
 
 $foods = $pdo->query(
@@ -58,70 +60,56 @@ assert_true($milkId > 0, 'kefir is tagged with milk');
 (new ProfileRepository($pdo))->replaceAllergens($userId, [$milkId]);
 
 $service = MenuService::make();
-$draft = $service->save('2099-04-02', [
-    ['food_id' => (int) $byName['Plov']['id'], 'price' => '99'],
-    ['food_id' => (int) $byName['Kefir']['id'], 'price' => '15'],
-], false);
-assert_true($draft['ok'], 'draft save succeeds');
-
-$hidden = $service->studentMenu('2099-04-02', $userId, null, false);
-assert_true($hidden['published'] === false && $hidden['items'] === [], 'draft is hidden from students');
-
-$live = $service->save('2099-04-02', [
-    ['food_id' => (int) $byName['Plov']['id'], 'price' => '99'],
-    ['food_id' => (int) $byName['Kefir']['id'], 'price' => '15'],
-    ['food_id' => 999999, 'price' => '5'],
-], true);
-assert_true($live['ok'], 'publish succeeds');
-
-$shown = $service->studentMenu('2099-04-02', $userId, null, false);
-assert_true($shown['published'] === true && count($shown['items']) === 2, 'student sees both dishes');
+$shown = $service->studentMenu($userId, null, false);
 $indexed = [];
 foreach ($shown['items'] as $item) {
     $indexed[$item['name']] = $item;
 }
-assert_true((float) $indexed['Plov']['price'] === 99.0 && (int) $indexed['Plov']['calories'] === 540, 'plov keeps day price and calories');
-assert_true((float) $indexed['Kefir']['price'] === 15.0, 'kefir day price saved');
+assert_true(isset($indexed['Plov'], $indexed['Kefir']), 'the catalog shows plov and kefir without a daily menu');
+assert_true((int) $indexed['Plov']['calories'] === 540, 'plov keeps its calories');
 assert_true($indexed['Kefir']['warning'] === ['Milk'], 'milk warning on kefir');
 assert_true($indexed['Plov']['warning'] === [], 'plov has no warning for this student');
 
-$mains = $service->studentMenu('2099-04-02', $userId, (int) $byName['Plov']['category_id'], false);
-assert_true(count($mains['items']) === 1 && $mains['items'][0]['name'] === 'Plov', 'category filter keeps plov');
+$mains = $service->studentMenu($userId, (int) $byName['Plov']['category_id'], false);
+assert_true(count($mains['items']) >= 1 && $mains['items'][0]['category_id'] == $byName['Plov']['category_id'], 'category filter stays in one category');
+$mainNames = array_map(static fn (array $row): string => (string) $row['name'], $mains['items']);
+assert_true(in_array('Plov', $mainNames, true) && !in_array('Kefir', $mainNames, true), 'category filter keeps plov and drops kefir');
 
-$safe = $service->studentMenu('2099-04-02', $userId, null, true);
-assert_true(count($safe['items']) === 1 && $safe['items'][0]['name'] === 'Plov', 'hide removes the allergen dish');
+$safe = $service->studentMenu($userId, null, true);
+$safeNames = array_map(static fn (array $row): string => (string) $row['name'], $safe['items']);
+assert_true(in_array('Plov', $safeNames, true) && !in_array('Kefir', $safeNames, true), 'hide removes the allergen dish');
 
-$guest = $service->studentMenu('2099-04-02', null, null, true);
-assert_true(count($guest['items']) === 2 && $guest['items'][0]['warning'] === [], 'guests are not filtered by allergens');
-
-$missing = $service->copyYesterday('2099-04-02');
-assert_true(!$missing['ok'], 'copy fails when yesterday is empty');
-
-$copied = $service->copyYesterday('2099-04-03');
-assert_true($copied['ok'] && $copied['published'] === false, 'copy creates an unpublished menu');
-$copyRow = (new MenuRepository($pdo))->findByDate('2099-04-03');
-assert_true(is_array($copyRow) && (int) $copyRow['is_published'] === 0, 'copied day stays a draft');
-$copiedItems = $service->studentMenu('2099-04-03', null, null, false);
-assert_true($copiedItems['items'] === [], 'draft copy is not on the student menu');
-$copiedRows = (new MenuRepository($pdo))->items((int) $copyRow['id']);
-$copiedNames = array_map(static fn (array $row): string => (string) $row['name'], $copiedRows);
-sort($copiedNames);
-assert_true($copiedNames === ['Kefir', 'Plov'], 'copy keeps both dishes');
-
-$refused = $service->save('2099-04-01', [], true);
-assert_true(!$refused['ok'] && isset($refused['errors']['foods']), 'publish needs at least one food');
+$guest = $service->studentMenu(null, null, true);
+$guestNames = array_map(static fn (array $row): string => (string) $row['name'], $guest['items']);
+assert_true(in_array('Kefir', $guestNames, true) && ($guest['items'][0]['warning'] ?? []) === [], 'guests are not filtered by allergens');
 
 $menus = new MenuRepository($pdo);
 $plov = $menus->food((int) $byName['Plov']['id']);
 assert_true(is_array($plov) && $plov['name'] === 'Plov' && (int) $plov['calories'] === 540, 'food details load plov');
-$dayPrice = $menus->publishedFood('2099-04-02', (int) $byName['Plov']['id']);
-assert_true(is_array($dayPrice) && (float) $dayPrice['price'] === 99.0, 'published day price is readable');
-assert_true($menus->publishedFood('2099-04-03', (int) $byName['Plov']['id']) === null, 'draft day has no public price');
+assert_true($menus->activeFood((int) $byName['Plov']['id']) !== null, 'an active dish can be logged');
+
+$categoryId = (int) $pdo->query('SELECT id FROM food_categories ORDER BY id LIMIT 1')->fetchColumn();
+$stmt = $pdo->prepare(
+    'INSERT INTO food_items
+        (category_id, name, description, portion_label, calories, protein_g, carbs_g, fat_g, is_active)
+     VALUES (:category_id, :name, :description, :portion_label, 10, 1, 1, 1, 0)'
+);
+$stmt->execute([
+    'category_id' => $categoryId,
+    'name' => 'Hidden stew ' . bin2hex(random_bytes(2)),
+    'description' => 'Not on the line',
+    'portion_label' => '1 bowl',
+]);
+$hiddenId = (int) $pdo->lastInsertId();
+assert_true($menus->activeFood($hiddenId) === null, 'an inactive dish is not in the catalog');
+$catalogNames = array_map(static fn (array $row): string => (string) $row['name'], $service->studentMenu(null, null, false)['items']);
+assert_true(!in_array((string) $pdo->query('SELECT name FROM food_items WHERE id = ' . $hiddenId)->fetchColumn(), $catalogNames, true), 'students do not see an inactive dish');
 
 $html = View::make('partials/menu-cards.php', [
-    'items' => $shown['items'],
+    'items' => [$indexed['Plov']],
     'emptyMessage' => '',
 ]);
-assert_true(str_contains($html, '99 som') && str_contains($html, '540 kcal') && str_contains($html, 'Contains Milk'), 'cards show price, calories, and the warning');
+assert_true(str_contains($html, '540 kcal') && str_contains($html, 'Contains') === false, 'cards show calories');
+assert_true(!str_contains($html, 'som'), 'cards do not show a price');
 
 echo "All menu checks passed\n";

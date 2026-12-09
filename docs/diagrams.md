@@ -2,7 +2,7 @@
 
 ## Use cases
 
-A guest can browse. A student can do everything a guest can, plus the plan and the log. Staff publish the menu the student reads.
+A guest can browse. A student can do everything a guest can, plus the plan and the log. Staff edit the catalog the student reads.
 
 ```mermaid
 flowchart LR
@@ -10,7 +10,7 @@ flowchart LR
     student([Student])
     staff([Staff])
 
-    guest --> Browse[Browse the published menu]
+    guest --> Browse[Browse the cafeteria catalog]
     guest --> OpenDish[Open one dish]
     guest --> Register[Create an account]
     guest --> SignIn[Sign in]
@@ -25,8 +25,7 @@ flowchart LR
     student --> Stats[See the 7-day calorie chart]
 
     staff --> Foods[Edit the food catalog]
-    staff --> Publish[Publish a day's menu]
-    Publish --> Browse
+    Foods --> Browse
 ```
 
 ## Planner activity
@@ -35,18 +34,17 @@ flowchart LR
 flowchart TD
     start([Student opens the planner]) --> goal{Is there a calorie target?}
     goal -->|No| noGoal[Ask them to finish the plan]
-    goal -->|Yes| menu{Is today's menu published?}
-    menu -->|No| noMenu[Say the cafeteria has not published a menu]
-    menu -->|Yes| calories{Calories left above 0?}
+    goal -->|Yes| catalog{Does the catalog have dishes?}
+    catalog -->|No| noMenu[Say the cafeteria catalog has no dishes]
+    catalog -->|Yes| calories{Calories left above 0?}
     calories -->|No| noneLeft[Say there are no calories left]
-    calories -->|Yes| filter[Drop sold-out dishes, profile allergens, and dishes over the calories or budget]
+    calories -->|Yes| filter[Drop unavailable dishes, profile allergens, and dishes over the calories]
     filter --> any{Anything left?}
-    any -->|No, budget is the reason| poor[Say the budget is too low]
     any -->|No| noFit[Say nothing fits the calories]
-    any -->|Yes| plates[Build three plates: best match, cheapest, highest protein]
+    any -->|Yes| plates[Build two plates: best match and highest protein]
     plates --> pick{Student logs one?}
     pick -->|No| stop([Done])
-    pick -->|Yes| check[Check each dish is still published]
+    pick -->|Yes| check[Check each dish is still active]
     check --> ok{All still available?}
     ok -->|No| rollback[Save nothing and explain which dish dropped]
     ok -->|Yes| save[Insert every dish at one portion and commit]
@@ -54,7 +52,6 @@ flowchart TD
     noGoal --> stop
     noMenu --> stop
     noneLeft --> stop
-    poor --> stop
     noFit --> stop
     rollback --> stop
 ```
@@ -99,21 +96,21 @@ sequenceDiagram
     Student->>Page: Plan a meal
     Page->>API: POST /api/planner/generate
     API->>API: Check CSRF and the session user
-    API->>Menu: Published dishes for the date
+    API->>Menu: Active dishes in the catalog
     API->>Diary: Calories still left, unless the form overrides them
-    API->>Engine: explain(published, goal, foods, limits)
-    Engine-->>API: Best match, cheapest, highest protein
+    API->>Engine: explain(goal, foods, limits)
+    Engine-->>API: Best match and highest protein
     API-->>Page: JSON results
-    Page-->>Student: Three cards
+    Page-->>Student: Two cards
 
     Student->>Page: Log this meal
     Page->>API: POST /api/planner/log food ids and meal
     API->>Diary: addPlate in one transaction
-    Diary->>Menu: Each dish still published and available
+    Diary->>Menu: Each dish is still active
     alt One dish is gone
         Diary-->>API: Rollback
         API-->>Page: 422 and the dish name
-    else All dishes are still on the menu
+    else All dishes are still active
         Diary-->>API: Saved line ids
         API-->>Page: Totals and remaining
         Page-->>Student: Logged, with a link to the diary

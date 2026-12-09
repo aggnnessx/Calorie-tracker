@@ -37,14 +37,13 @@ $foods = $foods ?? [];
                 <th>Portion</th>
                 <th>kcal</th>
                 <th>Protein</th>
-                <th>Price</th>
                 <th></th>
             </tr>
         </thead>
         <tbody>
             <?php if ($foods === []): ?>
                 <tr>
-                    <td colspan="7">No foods match that search.</td>
+                    <td colspan="6">No foods match that search.</td>
                 </tr>
             <?php endif; ?>
             <?php foreach ($foods as $food): ?>
@@ -54,7 +53,6 @@ $foods = $foods ?? [];
                     <td><?= e((string) $food['portion_label']) ?></td>
                     <td><?= e((string) $food['calories']) ?></td>
                     <td><?= e((string) $food['protein_g']) ?> g</td>
-                    <td><?= e((string) $food['base_price']) ?></td>
                     <td><a href="<?= e(url('/admin/foods/edit?id=' . (int) $food['id'])) ?>">Edit</a></td>
                 </tr>
             <?php endforeach; ?>

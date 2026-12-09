@@ -76,42 +76,32 @@ $limits = [
     'remaining_budget' => 90,
 ];
 
-$closed = $planner->explain(false, true, $foods, $limits);
-assert_same($closed['message'], PlannerService::NO_MENU, 'P13 an unpublished menu is explained');
-assert_same($closed['results'], [], 'P13 an unpublished menu returns no plates');
+$closed = $planner->explain(true, [], $limits);
+assert_same($closed['message'], PlannerService::NO_MENU, 'P13 an empty catalog is explained');
+assert_same($closed['results'], [], 'P13 an empty catalog returns no plates');
 
 $exactCalories = $limits;
 $exactCalories['remaining_calories'] = 60;
-$exactCalories['remaining_budget'] = null;
 $exactNames = array_map(
     static fn (array $food): string => (string) $food['name'],
     $planner->filter($foods, $exactCalories)
 );
 assert_same($exactNames, ['Apple'], 'P14 a dish that uses the calories exactly is kept');
 
-$exactBudget = $limits;
-$exactBudget['remaining_budget'] = 8;
-$exactBudget['allergen_ids'] = [];
+$ignoredBudget = $limits;
+$ignoredBudget['remaining_budget'] = 8;
+$ignoredBudget['allergen_ids'] = [];
 $budgetNames = array_map(
     static fn (array $food): string => (string) $food['name'],
-    $planner->filter($foods, $exactBudget)
+    $planner->filter($foods, $ignoredBudget)
 );
-assert_same(in_array('Apple', $budgetNames, true), true, 'P14 a dish priced exactly at the budget is kept');
-assert_same(in_array('Chicken', $budgetNames, true), false, 'P14 a dish over the budget is left off');
-assert_same(in_array('Sold out soup', $budgetNames, true), false, 'P14 a sold-out dish stays off at the budget boundary');
+assert_same(in_array('Chicken', $budgetNames, true), true, 'P14 a budget value does not drop a dish');
+assert_same(in_array('Sold out soup', $budgetNames, true), false, 'P14 a sold-out dish stays off');
 
 $tooLong = new Validator(['full_name' => str_repeat('A', 121), 'email' => str_repeat('a', 191)]);
 $tooLong->maxLength('full_name', 120)->maxLength('email', 190);
 assert_same($tooLong->fails(), true, 'a name or email past the column size fails validation');
 assert_same(isset($tooLong->errors()['full_name'], $tooLong->errors()['email']), true, 'both length errors are reported');
-
-$budget = new Validator(['daily_budget' => '9000']);
-$budget->range('daily_budget', 0, 5000);
-assert_same($budget->fails(), true, 'a daily budget over 5000 som is rejected');
-
-$blankBudget = new Validator([]);
-$blankBudget->range('daily_budget', 0, 5000);
-assert_same($blankBudget->fails(), false, 'a missing budget stays optional');
 
 try {
     $pdo = Database::connect(require ROOT_PATH . '/config/database.php');
@@ -135,13 +125,12 @@ $profile = (new ProfileController())->saveForUser(1, [
     'gender' => 'male',
     'birth_date' => '2004-04-04',
     'height_cm' => '175',
-    'weight_kg' => '70',
+    'weight_kg' => '10',
     'activity_level' => 'moderate',
     'fitness_goal' => 'maintenance',
-    'daily_budget' => '9000',
 ]);
-assert_same($profile['ok'], false, 'profile rejects a budget over 5000 som');
-assert_same(isset($profile['errors']['daily_budget']), true, 'profile reports the budget error');
+assert_same($profile['ok'], false, 'profile rejects a weight under 25 kg');
+assert_same(isset($profile['errors']['weight_kg']), true, 'profile reports the weight error');
 
 $users = new UserRepository($pdo);
 $ownerEmail = 'owner.' . bin2hex(random_bytes(3)) . '@uca.edu';
@@ -154,7 +143,6 @@ $otherFoodId = 0;
 register_shutdown_function(static function () use ($pdo, $ownerId, $otherId, $date, &$foodId, &$otherFoodId): void {
     $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $ownerId]);
     $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $otherId]);
-    $pdo->prepare('DELETE FROM daily_menus WHERE menu_date = :date')->execute(['date' => $date]);
     if ($foodId > 0) {
         $pdo->prepare('DELETE FROM food_items WHERE id = :id')->execute(['id' => $foodId]);
     }
@@ -175,7 +163,6 @@ $foodId = $catalog->create([
     'protein_g' => 15,
     'carbs_g' => 50,
     'fat_g' => 12,
-    'base_price' => 80,
     'is_active' => 1,
 ], []);
 $otherFoodId = $catalog->create([
@@ -188,19 +175,8 @@ $otherFoodId = $catalog->create([
     'protein_g' => 8,
     'carbs_g' => 20,
     'fat_g' => 6,
-    'base_price' => 40,
     'is_active' => 1,
 ], []);
-
-$menu = MenuService::make();
-$tooPricey = $menu->save($date, [['food_id' => $foodId, 'price' => '100001']], true);
-assert_same($tooPricey['ok'], false, 'a day price over 100000 is rejected');
-
-$saved = $menu->save($date, [
-    ['food_id' => $foodId, 'price' => '80'],
-    ['food_id' => $otherFoodId, 'price' => '40'],
-], true);
-assert_same($saved['ok'], true, 'edge menu published');
 
 $diary = DiaryService::make();
 $badPortion = $diary->add($ownerId, $date, 'lunch', $foodId, '1.2');
@@ -224,9 +200,9 @@ $still = $diary->day($ownerId, $date);
 assert_same(count($still['meals']['lunch']), 1, 'P12 the line is still on the owner diary');
 assert_same((float) $still['meals']['lunch'][0]['servings'], 1.0, 'P12 the portion is unchanged');
 
-$pdo->prepare('UPDATE daily_menu_items SET is_available = 0 WHERE food_item_id = :id')->execute(['id' => $otherFoodId]);
+$pdo->prepare('UPDATE food_items SET is_active = 0 WHERE id = :id')->execute(['id' => $otherFoodId]);
 $plate = $diary->addPlate($ownerId, $date, 'dinner', [$foodId, $otherFoodId]);
-assert_same($plate['ok'], false, 'P14 a plate with one unavailable dish is rejected');
+assert_same($plate['ok'], false, 'P14 a plate with one inactive dish is rejected');
 assert_same($plate['ids'], [], 'P14 the rejected plate returns no saved lines');
 assert_same(count($diary->day($ownerId, $date)['meals']['dinner']), 0, 'P14 a rejected plate saves nothing');
 

@@ -7,10 +7,10 @@ $_SERVER['SCRIPT_NAME'] = '/index.php';
 require ROOT_PATH . '/app/bootstrap.php';
 
 use App\Core\Database;
+use App\Core\View;
 use App\Repositories\FoodRepository;
 use App\Repositories\UserRepository;
 use App\Services\DiaryService;
-use App\Services\MenuService;
 
 function assert_true(bool $ok, string $label): void
 {
@@ -33,9 +33,8 @@ $email = 'diary.' . bin2hex(random_bytes(3)) . '@uca.edu';
 $userId = $users->create($email, password_hash('secret123', PASSWORD_DEFAULT), 'Diary Student');
 $date = '2099-06-01';
 $foodId = 0;
-register_shutdown_function(static function () use ($pdo, $userId, $date, &$foodId): void {
+register_shutdown_function(static function () use ($pdo, $userId, &$foodId): void {
     $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $userId]);
-    $pdo->prepare('DELETE FROM daily_menus WHERE menu_date = :date')->execute(['date' => $date]);
     if ($foodId > 0) {
         $pdo->prepare('DELETE FROM food_items WHERE id = :id')->execute(['id' => $foodId]);
     }
@@ -53,23 +52,18 @@ $foodId = $foods->create([
     'protein_g' => 20,
     'carbs_g' => 68,
     'fat_g' => 20,
-    'base_price' => 140,
     'is_active' => 1,
 ], []);
 
-$menu = MenuService::make();
-$saved = $menu->save($date, [['food_id' => $foodId, 'price' => '99']], true);
-assert_true($saved['ok'], 'test menu published');
-
 $diary = DiaryService::make();
 $added = $diary->add($userId, $date, 'lunch', $foodId, '1');
-assert_true($added['ok'], 'adds a menu item to lunch');
+assert_true($added['ok'], 'an active dish logs on any date without a daily menu');
 
 $day = $diary->day($userId, $date);
 assert_true(count($day['meals']['lunch']) === 1, 'lunch has one line');
 $line = $day['meals']['lunch'][0];
-assert_true((float) $line['calories'] === 540.0 && (float) $line['price_paid'] === 99.0, 'snapshot stores kcal and day price');
-assert_true((float) $day['totals']['calories'] === 540.0 && (float) $day['totals']['price_paid'] === 99.0, 'daily totals match the line');
+assert_true((float) $line['calories'] === 540.0 && !array_key_exists('price_paid', $line), 'snapshot stores kcal and not a price');
+assert_true((float) $day['totals']['calories'] === 540.0 && !array_key_exists('price_paid', $day['totals']), 'daily totals match the line');
 
 $left = $diary->remaining($userId, $date, [
     'calories' => 2000,
@@ -89,21 +83,38 @@ $over = $diary->remaining($userId, $date, ['calories' => 100, 'protein_g' => 1, 
 assert_true($over['calories'] === 0.0 && $over['protein_g'] === 0.0 && $over['carbs_g'] === 0.0 && $over['fat_g'] === 0.0, 'remaining never goes below zero');
 assert_true($diary->remaining($userId, $date, null) === null, 'no goal means no remaining target');
 
-$pdo->prepare('UPDATE food_items SET calories = 999, base_price = 5 WHERE id = :id')->execute(['id' => $foodId]);
-$pdo->prepare(
-    'UPDATE daily_menu_items dmi
-     JOIN daily_menus m ON m.id = dmi.menu_id
-     SET dmi.price = 250
-     WHERE m.menu_date = :date AND dmi.food_item_id = :food'
-)->execute(['date' => $date, 'food' => $foodId]);
+$dashboard = View::make('dashboard.php', [
+    'user' => ['full_name' => 'Diary Student'],
+    'goal' => ['calories' => 2000, 'protein_g' => 100, 'carbs_g' => 250, 'fat_g' => 70],
+    'eaten' => $day['totals'],
+    'remaining' => $left,
+    'meals' => $day['meals'],
+    'today' => $date,
+], null);
+assert_true(!str_contains($dashboard, 'som') && !str_contains($dashboard, 'price_paid'), 'the dashboard response has no price');
+$diaryPage = View::make('diary.php', [
+    'user' => ['full_name' => 'Diary Student'],
+    'date' => $date,
+    'meals' => $day['meals'],
+    'totals' => $day['totals'],
+    'remaining' => $left,
+    'menuItems' => [],
+    'goal' => ['calories' => 2000],
+], null);
+assert_true(!str_contains($diaryPage, 'som') && !str_contains($diaryPage, 'price_paid'), 'the diary page has no price');
+
+$pdo->prepare('UPDATE food_items SET calories = 999 WHERE id = :id')->execute(['id' => $foodId]);
 $day = $diary->day($userId, $date);
 assert_true((float) $day['meals']['lunch'][0]['calories'] === 540.0, 'later food edits do not change the snapshot');
-assert_true((float) $day['meals']['lunch'][0]['price_paid'] === 99.0, 'a later day price does not change the old diary entry');
 
 $updated = $diary->updateServings($userId, (int) $line['id'], '2');
 assert_true($updated['ok'], 'portion edit succeeds');
 $day = $diary->day($userId, $date);
-assert_true((float) $day['totals']['calories'] === 1080.0 && (float) $day['totals']['price_paid'] === 198.0, 'portion edit scales the saved price, not the new day price');
+assert_true((float) $day['totals']['calories'] === 1080.0, 'portion edit scales the saved calories, not the new catalog calories');
+
+$pdo->prepare('UPDATE food_items SET is_active = 0 WHERE id = :id')->execute(['id' => $foodId]);
+$inactive = $diary->add($userId, '2099-06-02', 'lunch', $foodId, '1');
+assert_true(!$inactive['ok'], 'an inactive dish is not logged');
 
 $removed = $diary->delete($userId, (int) $line['id']);
 assert_true($removed, 'line deleted');

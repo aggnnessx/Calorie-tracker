@@ -79,11 +79,6 @@ $action = $foodId === null ? 'Add food' : 'Edit food';
                 <input class="form__input" id="fat_g" name="fat_g" type="number" min="0" max="500" step="0.1" required value="<?= e((string) ($old['fat_g'] ?? '')) ?>">
                 <?php if (!empty($errors['fat_g'])): ?><p class="form__error"><?= e($errors['fat_g']) ?></p><?php endif; ?>
             </div>
-            <div class="form__field">
-                <label class="form__label" for="base_price">Price (som)</label>
-                <input class="form__input" id="base_price" name="base_price" type="number" min="0" max="100000" step="1" required value="<?= e((string) ($old['base_price'] ?? '0')) ?>">
-                <?php if (!empty($errors['base_price'])): ?><p class="form__error"><?= e($errors['base_price']) ?></p><?php endif; ?>
-            </div>
         </div>
         <fieldset class="form__field">
             <legend class="form__label">Allergens</legend>

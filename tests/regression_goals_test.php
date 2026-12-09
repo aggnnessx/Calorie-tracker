@@ -69,7 +69,6 @@ register_shutdown_function(static function () use ($pdo, &$ids, $date, &$foodId)
     foreach ($ids as $id) {
         $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]);
     }
-    $pdo->prepare('DELETE FROM daily_menus WHERE menu_date = :date')->execute(['date' => $date]);
     if ($foodId > 0) {
         $pdo->prepare('DELETE FROM food_items WHERE id = :id')->execute(['id' => $foodId]);
     }
@@ -86,11 +85,9 @@ $foodId = $foods->create([
     'protein_g' => 22,
     'carbs_g' => 62,
     'fat_g' => 18,
-    'base_price' => 150,
     'is_active' => 1,
 ], []);
-$published = MenuService::make()->save($date, [['food_id' => $foodId, 'price' => '150']], true);
-assert_true($published['ok'], 'regression menu published');
+assert_true($foodId > 0, 'regression dish is in the catalog');
 
 $profile = new ProfileController();
 $diary = DiaryService::make();
@@ -108,7 +105,6 @@ foreach ($accounts as $account) {
         'weight_kg' => $account['weight'],
         'activity_level' => $account['activity'],
         'fitness_goal' => $goal,
-        'daily_budget' => '500',
     ]);
     assert_true($saved['ok'], $goal . ' onboarding saves');
 
@@ -129,31 +125,33 @@ foreach ($accounts as $account) {
     $targets[$goal] = $expected['calories'];
 
     $added = $diary->add($userId, $date, 'lunch', $foodId, '1');
-    assert_true($added['ok'], $goal . ' can log the published dish');
+    assert_true($added['ok'], $goal . ' can log the catalog dish');
     $day = $diary->day($userId, $date);
-    assert_true((float) $day['totals']['calories'] === 520.0, $goal . ' diary total is the dish');
+    assert_true((float) $day['totals']['calories'] === 520.0 && !array_key_exists('price_paid', $day['totals']), $goal . ' diary total is the dish');
     $left = $diary->remaining($userId, $date, $stored);
     assert_true($left !== null && (float) $left['calories'] === (float) ($expected['calories'] - 520), $goal . ' remaining is target minus eaten');
 
-    $menu = MenuService::make()->studentMenu($date, $userId, null, false);
-    $plan = (new PlannerService())->explain(true, true, [[
+    $menu = MenuService::make()->studentMenu($userId, null, false);
+    $plan = (new PlannerService())->explain(true, [[
         'id' => $foodId,
         'name' => 'Regression lagman',
         'calories' => 520,
         'protein_g' => 22,
         'carbs_g' => 62,
         'fat_g' => 18,
-        'price' => 150,
         'is_available' => true,
         'allergen_ids' => [],
     ]], [
         'allergen_ids' => [],
         'remaining_calories' => $left['calories'],
         'remaining_protein' => $left['protein_g'],
-        'remaining_budget' => 500,
+        'remaining_budget' => 1,
     ]);
-    assert_true($plan['results'] !== [], $goal . ' planner returns a plate');
-    assert_true($menu['published'] === true && count($menu['items']) === 1, $goal . ' sees the published dish');
+    $kinds = array_map(static fn (array $plate): string => (string) $plate['kind'], $plan['results']);
+    assert_true($plan['results'] !== [] && !in_array('cheapest', $kinds, true), $goal . ' planner returns a plate without a cheapest option');
+    assert_true(!isset($plan['results'][0]['totals']['price']), $goal . ' planner totals have no price');
+    $names = array_map(static fn (array $item): string => (string) $item['name'], $menu['items']);
+    assert_true(in_array('Regression lagman ' . $stamp, $names, true), $goal . ' sees the catalog dish');
 
     $week = StatsService::make()->week($userId, $today);
     assert_true(count($week['days']) === 7 && $week['target'] === $expected['calories'], $goal . ' week chart uses the saved target');
