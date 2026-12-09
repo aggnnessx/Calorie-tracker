@@ -105,11 +105,36 @@ assert_true($menus->activeFood($hiddenId) === null, 'an inactive dish is not in 
 $catalogNames = array_map(static fn (array $row): string => (string) $row['name'], $service->studentMenu(null, null, false)['items']);
 assert_true(!in_array((string) $pdo->query('SELECT name FROM food_items WHERE id = ' . $hiddenId)->fetchColumn(), $catalogNames, true), 'students do not see an inactive dish');
 
+$namesFor = static function (string $meal) use ($service): array {
+    return array_map(
+        static fn (array $row): string => (string) $row['name'],
+        $service->studentMenu(null, null, false, $meal)['items']
+    );
+};
+$breakfastNames = $namesFor('breakfast');
+$lunchNames = $namesFor('lunch');
+$snackNames = $namesFor('snack');
+assert_true(in_array('Oatmeal with milk', $breakfastNames, true) && in_array('Lepyoshka', $breakfastNames, true), 'breakfast includes oatmeal and bread');
+assert_true(!in_array('Plov', $breakfastNames, true) && !in_array('Lagman', $breakfastNames, true) && !in_array('Borscht', $breakfastNames, true), 'breakfast hides lunch dishes');
+assert_true(in_array('Plov', $lunchNames, true) && !in_array('Oatmeal with milk', $lunchNames, true), 'lunch includes plov and hides oatmeal');
+assert_true(in_array('Apple', $snackNames, true) && !in_array('Lagman', $snackNames, true), 'a snack includes apple and hides lagman');
+assert_true(in_array('Lepyoshka', $breakfastNames, true) && in_array('Lepyoshka', $lunchNames, true), 'bread is served at breakfast and lunch');
+assert_true(in_array('Black tea', $lunchNames, true) && in_array('Apple', $lunchNames, true), 'tea and apple stay on the lunch list');
+
+$breakfastCategories = [];
+foreach ($service->studentMenu(null, null, false, 'breakfast')['items'] as $item) {
+    $breakfastCategories[(string) $item['category_name']] = true;
+}
+assert_true(!isset($breakfastCategories['Main']) && !isset($breakfastCategories['Soup']), 'the breakfast planner list has no main or soup');
+
 $html = View::make('partials/menu-cards.php', [
     'items' => [$indexed['Plov']],
     'emptyMessage' => '',
 ]);
 assert_true(str_contains($html, '540 kcal') && str_contains($html, 'Contains') === false, 'cards show calories');
 assert_true(!str_contains($html, 'som'), 'cards do not show a price');
+assert_true(str_contains($html, 'assets/img/foods/plov.svg'), 'the plov card shows its own picture');
+$foodPage = View::make('food.php', ['food' => $indexed['Plov'], 'warning' => []], null);
+assert_true(str_contains($foodPage, 'assets/img/foods/plov.svg'), 'the plov page shows its own picture');
 
 echo "All menu checks passed\n";

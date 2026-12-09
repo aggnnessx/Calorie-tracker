@@ -46,11 +46,11 @@ final class MenuService
      *
      * @return array{items: list<array<string, mixed>>}
      */
-    public function studentMenu(?int $userId, ?int $categoryId, bool $hideUnsafe): array
+    public function studentMenu(?int $userId, ?int $categoryId, bool $hideUnsafe, ?string $meal = null): array
     {
         $userAllergens = $userId === null ? [] : $this->profiles->allergenIds($userId);
         $items = [];
-        foreach ($this->menus->catalog($categoryId) as $row) {
+        foreach ($this->menus->catalog($categoryId, $meal) as $row) {
             $hits = [];
             foreach ($row['allergens'] as $allergen) {
                 if (in_array($allergen['id'], $userAllergens, true)) {

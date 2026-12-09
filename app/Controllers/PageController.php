@@ -22,12 +22,17 @@ final class PageController
 
         $today = date('Y-m-d');
         $categoryId = (int) ($_GET['category'] ?? 0);
+        $meal = (string) ($_GET['meal'] ?? '');
+        if (!in_array($meal, DiaryService::MEALS, true)) {
+            $meal = '';
+        }
         $hideUnsafe = isset($_GET['hide']) && (string) $_GET['hide'] === '1';
         $user = AuthService::user();
         $menu = MenuService::make()->studentMenu(
             $user === null ? null : (int) $user['id'],
             $categoryId > 0 ? $categoryId : null,
-            $hideUnsafe && $user !== null
+            $hideUnsafe && $user !== null,
+            $meal !== '' ? $meal : null
         );
 
         $goal = null;
@@ -45,6 +50,7 @@ final class PageController
             'currentNav' => 'menu',
             'menuDate' => $today,
             'categoryId' => $categoryId,
+            'meal' => $meal,
             'hideUnsafe' => $hideUnsafe,
             'menu' => $menu,
             'categories' => MenuRepository::make()->categories(),

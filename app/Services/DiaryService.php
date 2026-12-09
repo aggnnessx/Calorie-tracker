@@ -95,6 +95,9 @@ final class DiaryService
         if ($detail === null) {
             return ['ok' => false, 'error' => 'That dish is not in the cafeteria catalog.', 'id' => 0];
         }
+        if (!$this->menus->servedAt($foodId, $mealType)) {
+            return ['ok' => false, 'error' => 'That dish is not served at this meal.', 'id' => 0];
+        }
 
         $count = (float) $servings;
         $id = $this->logs->addItem($userId, $date, $mealType, [

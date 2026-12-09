@@ -152,7 +152,7 @@ register_shutdown_function(static function () use ($pdo, $ownerId, $otherId, $da
 });
 
 $catalog = new FoodRepository($pdo);
-$categoryId = $catalog->categories()[0]['id'];
+$categoryId = (int) $pdo->query("SELECT id FROM food_categories WHERE name = 'Main'")->fetchColumn();
 $foodId = $catalog->create([
     'category_id' => $categoryId,
     'name' => 'Edge plov ' . bin2hex(random_bytes(2)),

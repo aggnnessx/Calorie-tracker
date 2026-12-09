@@ -42,7 +42,7 @@ final class MenuRepository
             return null;
         }
 
-        $rows = $this->attachAllergens([$row]);
+        $rows = $this->attachSlots($this->attachAllergens([$row]));
 
         return $rows[0];
     }
@@ -69,12 +69,25 @@ final class MenuRepository
         ], $rows);
     }
 
+    public function servedAt(int $foodId, string $mealType): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT 1
+             FROM food_meal_slots
+             WHERE food_item_id = :food_id AND meal_type = :meal_type
+             LIMIT 1'
+        );
+        $stmt->execute(['food_id' => $foodId, 'meal_type' => $mealType]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
     /**
-     * Active cafeteria dishes, optionally limited to one category.
+     * Active cafeteria dishes, optionally limited to one category and one meal.
      *
      * @return list<array<string, mixed>>
      */
-    public function catalog(?int $categoryId = null): array
+    public function catalog(?int $categoryId = null, ?string $meal = null): array
     {
         $sql = 'SELECT f.id, f.name, f.description, f.image_path, f.portion_label, f.portion_grams,
                        f.calories, f.protein_g, f.carbs_g, f.fat_g, f.category_id, f.is_active,
@@ -87,11 +100,18 @@ final class MenuRepository
             $sql .= ' AND f.category_id = :category_id';
             $params['category_id'] = $categoryId;
         }
+        if ($meal !== null && $meal !== '') {
+            $sql .= ' AND EXISTS (
+                SELECT 1 FROM food_meal_slots slots
+                WHERE slots.food_item_id = f.id AND slots.meal_type = :meal_type
+            )';
+            $params['meal_type'] = $meal;
+        }
         $sql .= ' ORDER BY c.sort_order, c.name, f.name';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
 
-        return $this->attachAllergens($stmt->fetchAll());
+        return $this->attachSlots($this->attachAllergens($stmt->fetchAll()));
     }
 
     /**
@@ -138,6 +158,42 @@ final class MenuRepository
         foreach ($rows as $i => $row) {
             $rows[$i]['id'] = (int) $row['id'];
             $rows[$i]['allergens'] = $byFood[(int) $row['id']] ?? [];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    private function attachSlots(array $rows): array
+    {
+        if ($rows === []) {
+            return [];
+        }
+
+        $placeholders = [];
+        $params = [];
+        foreach ($rows as $index => $row) {
+            $key = 'slot' . $index;
+            $placeholders[] = ':' . $key;
+            $params[$key] = (int) $row['id'];
+        }
+
+        $stmt = $this->pdo->prepare(
+            'SELECT food_item_id, meal_type
+             FROM food_meal_slots
+             WHERE food_item_id IN (' . implode(', ', $placeholders) . ')
+             ORDER BY meal_type'
+        );
+        $stmt->execute($params);
+        $byFood = [];
+        foreach ($stmt->fetchAll() as $slot) {
+            $byFood[(int) $slot['food_item_id']][] = (string) $slot['meal_type'];
+        }
+        foreach ($rows as $index => $row) {
+            $rows[$index]['meal_slots'] = $byFood[(int) $row['id']] ?? [];
         }
 
         return $rows;
