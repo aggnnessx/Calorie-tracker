@@ -16,7 +16,7 @@ $meals = [
     <div class="hero__copy">
         <p class="eyebrow">Planner</p>
         <h1 class="page-title">Plan a meal</h1>
-        <p class="lead">Get a best match, a cheaper plate, and the highest protein from today’s menu. Log the one you want in one click.</p>
+        <p class="lead">Get a best match and the highest protein from the cafeteria catalog. Log the one you want in one click.</p>
     </div>
 </section>
 
@@ -32,10 +32,6 @@ $meals = [
             <div class="form__field">
                 <label class="form__label" for="plan-calories">Calories left</label>
                 <input class="form__input" id="plan-calories" name="calories" type="number" min="0" max="20000" step="1" required value="<?= e($calories) ?>">
-            </div>
-            <div class="form__field">
-                <label class="form__label" for="plan-budget">Budget left (som)</label>
-                <input class="form__input" id="plan-budget" name="budget" type="number" min="0" max="100000" step="1" placeholder="No limit">
             </div>
             <div class="form__field">
                 <label class="form__label" for="plan-meal">Meal</label>

@@ -179,7 +179,6 @@
         setText('diary-protein', trimNum(totals.protein_g) + ' g');
         setText('diary-carbs', trimNum(totals.carbs_g) + ' g');
         setText('diary-fat', trimNum(totals.fat_g) + ' g');
-        setText('diary-spent', money(totals.price_paid));
         setText('diary-eaten-meta', remaining ? trimNum(remaining.calories) + ' kcal still open' : 'No calorie target yet.');
         setText('diary-protein-meta', remaining ? trimNum(remaining.protein_g) + ' g still open' : '');
         setText('diary-carbs-meta', remaining ? trimNum(remaining.carbs_g) + ' g still open' : '');
@@ -264,7 +263,7 @@
     function summary(item) {
         var count = Number(item.servings);
         var word = count === 1 ? 'portion' : 'portions';
-        return portionLabel(item.servings) + ' ' + word + ' · ' + trimNum(item.calories) + ' kcal · ' + money(item.price_paid);
+        return portionLabel(item.servings) + ' ' + word + ' · ' + trimNum(item.calories) + ' kcal';
     }
 
     function hidden(name, content) {
@@ -342,8 +341,4 @@
         return formatted.replace(/0+$/, '').replace(/\.$/, '');
     }
 
-    function money(value) {
-        var formatted = Number(value).toFixed(2);
-        return formatted.replace(/0+$/, '').replace(/\.$/, '') + ' som';
-    }
 }());

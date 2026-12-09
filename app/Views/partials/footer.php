@@ -9,7 +9,7 @@ $signedIn = \App\Services\AuthService::check();
     <div class="container footer__grid">
         <div>
             <p class="footer__brand"><?= e($appName) ?></p>
-            <p class="footer__note">Each menu card shows that day’s price. This tracker counts the energy and macros from today’s cafeteria line.</p>
+            <p class="footer__note">Each menu card shows one cafeteria serving. This tracker counts the energy and macros from the dishes you log.</p>
         </div>
         <ul class="footer__links">
             <li><a href="<?= e(url('/')) ?>">Menu</a></li>

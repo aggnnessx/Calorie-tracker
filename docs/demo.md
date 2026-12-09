@@ -28,7 +28,7 @@ Three steps. The buttons are Next, then Finish.
 
 **Step 2.** Moderate activity. Goal: Maintenance. Mention that Weight loss, Weight gain, and Muscle gain are the other choices and each one changes the target.
 
-**Step 3.** Leave allergens empty for this student. Daily budget `800`. Say that this budget is the student’s own note. The planner does not copy it. An empty planner budget means no limit, so type the budget again on the planner page.
+**Step 3.** Leave allergens empty for this student. This step is only the allergen list.
 
 Click **Finish**.
 
@@ -40,29 +40,23 @@ You should see **Your plan is saved** and an orange card. For this body and Main
 
 ![Saved targets](04-targets.webp)
 
-## 3. Menu
+## 3. Catalog
 
-Click **Menu**. Scroll to today’s dishes.
+Click **Menu**. The page lists the cafeteria catalog. There is no date and no publish step.
 
-Say: “This is the cafeteria for today. Each card is the price and the macros for one serving.”
+Say: “Every active dish is here. Each card is the calories and the macros for one serving.”
 
-Point at Borscht (65 som, 150 kcal), Lagman (150 som, 520 kcal), and Plov (140 som, 540 kcal). The date is today.
+Point at Borscht (150 kcal), Lagman (520 kcal), and Plov (540 kcal).
 
-![Today’s menu](05-menu.webp)
+![Cafeteria catalog](05-menu.webp)
 
 ## 4. Planner
 
 Click **Planner**.
 
-Calories left is already filled from the target. For this student that is `2116`. Type `400` in **Budget left**. Leave the meal on Lunch. Then click **Plan a meal**.
+Calories left is already filled from the target. For this student that is `2116`. There is no budget field. Leave the meal on Lunch. Then click **Plan a meal**.
 
-Say: “You get three plates from today’s menu: the best match, a cheaper plate, and the highest protein. Best match and highest protein can list the same dishes when that plate already leads on protein.”
-
-On the rehearsal, with 400 som still open:
-
-- Best match: grilled chicken, shorpo, manty, and lepyoshka. 1220 kcal, 390 som.
-- Cheapest: compote, lepyoshka, apple, and cabbage salad. 470 kcal, 80 som.
-- Highest protein: the same four dishes as the best match.
+Say: “You get two plates from the catalog: the best match and the highest protein. Each plate has at most four dishes.”
 
 Click **Log this meal** on the best match. The line under the form says **Logged to your diary.**
 
@@ -70,9 +64,9 @@ Click **Log this meal** on the best match. The line under the form says **Logged
 
 ## 5. Diary
 
-Click **Diary**. Lunch lists those four dishes. The orange total is **1220 kcal**, with **896 kcal still open**. Spent is **390 som**.
+Click **Diary**. Lunch lists the dishes from that plate. The orange total is the plate’s calories, and the calories still open are the target minus that total.
 
-Say: “The diary keeps the name, calories, and price from the moment the student logs the dish.”
+Say: “The diary keeps the name, calories, and macros from the moment the student logs the dish.”
 
 ![Diary](07-diary.webp)
 
@@ -80,9 +74,9 @@ Say: “The diary keeps the name, calories, and price from the moment the studen
 
 Click **Dashboard**.
 
-Say: “The dashboard reads the same diary. 1220 eaten, target 2116, 896 left, 390 som spent.”
+Say: “The dashboard reads the same diary. Eaten, the target, and what is left match the diary.”
 
-The ring is about 58%. Protein, carbs, and fat use the same totals as the diary. Today’s meals start with grilled chicken.
+Protein, carbs, and fat use the same totals as the diary.
 
 ![Dashboard](08-dashboard.webp)
 

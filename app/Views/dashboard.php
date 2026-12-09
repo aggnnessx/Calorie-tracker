@@ -5,9 +5,8 @@ declare(strict_types=1);
 $user = $user ?? null;
 $goal = is_array($goal ?? null) ? $goal : null;
 $name = is_array($user) ? (string) ($user['full_name'] ?? 'there') : 'there';
-$eaten = is_array($eaten ?? null) ? $eaten : ['calories' => 0, 'protein_g' => 0, 'carbs_g' => 0, 'fat_g' => 0, 'price_paid' => 0];
+$eaten = is_array($eaten ?? null) ? $eaten : ['calories' => 0, 'protein_g' => 0, 'carbs_g' => 0, 'fat_g' => 0];
 $remaining = is_array($remaining ?? null) ? $remaining : null;
-$spent = (float) ($spent ?? $eaten['price_paid'] ?? 0);
 $meals = is_array($meals ?? null) ? $meals : ['breakfast' => [], 'lunch' => [], 'dinner' => [], 'snack' => []];
 $today = (string) ($today ?? date('Y-m-d'));
 
@@ -15,11 +14,6 @@ $amount = static function (float $value): string {
     $formatted = number_format($value, 1, '.', '');
 
     return rtrim(rtrim($formatted, '0'), '.');
-};
-$money = static function (float $value): string {
-    $formatted = number_format($value, 2, '.', '');
-
-    return rtrim(rtrim($formatted, '0'), '.') . ' som';
 };
 $portionLabel = static function (float $value): string {
     $formatted = number_format($value, 2, '.', '');
@@ -66,10 +60,10 @@ $macros = [
     <div class="hero__copy">
         <p class="eyebrow">Your day</p>
         <h1 class="page-title">Hello, <?= e($name) ?></h1>
-        <p class="lead">Today’s eaten calories, macros, and som match the diary. Plan a plate from what is still open.</p>
+        <p class="lead">Today’s eaten calories and macros match the diary. Plan a plate from what is still open.</p>
         <div class="hero__actions">
             <a class="btn btn--primary" href="<?= e(url('/diary')) ?>">Log a meal</a>
-            <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Today’s menu</a>
+            <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Cafeteria menu</a>
             <a class="btn btn--ghost" href="<?= e(url('/planner')) ?>">Plan a plate</a>
         </div>
         <div class="quick-meals">
@@ -86,7 +80,6 @@ $macros = [
     data-eaten="<?= e($amount((float) $eaten['calories'])) ?>"
     data-target="<?= e($targetCalories === null ? '' : $amount($targetCalories)) ?>"
     data-remaining="<?= e($leftCalories === null ? '' : $amount($leftCalories)) ?>"
-    data-spent="<?= e($amount($spent)) ?>"
     data-protein="<?= e($amount((float) $eaten['protein_g'])) ?>"
     data-carbs="<?= e($amount((float) $eaten['carbs_g'])) ?>"
     data-fat="<?= e($amount((float) $eaten['fat_g'])) ?>"
@@ -114,7 +107,6 @@ $macros = [
             <?php else: ?>
                 <p class="card__text" id="dashboard-target">Target <?= e($amount($targetCalories)) ?> kcal · <?= e($amount((float) $leftCalories)) ?> left</p>
             <?php endif; ?>
-            <p class="card__text" id="dashboard-spent">Spent today: <?= e($money($spent)) ?></p>
         </div>
     </article>
 
@@ -148,7 +140,7 @@ $macros = [
     <?php if ($loggedCount === 0): ?>
         <article class="card" id="meals-empty">
             <h3 class="card__title">Nothing logged today</h3>
-            <p class="card__text">Add a published dish in the diary. The ring, the bars, and the som spent on this page use those same lines.</p>
+            <p class="card__text">Add a catalog dish in the diary. The ring and the bars on this page use those same lines.</p>
             <a class="btn btn--primary" href="<?= e(url('/diary')) ?>">Open the diary</a>
         </article>
     <?php else: ?>
@@ -163,10 +155,9 @@ $macros = [
                             data-meal="<?= e($mealKey) ?>"
                             data-name="<?= e((string) $item['food_name']) ?>"
                             data-calories="<?= e($amount((float) $item['calories'])) ?>"
-                            data-price="<?= e($amount((float) $item['price_paid'])) ?>"
                         >
                             <span class="day-meal__name"><?= e((string) $item['food_name']) ?></span>
-                            <span class="card__text"><?= e($portionLabel($count)) ?> <?= $count === 1.0 ? 'portion' : 'portions' ?> · <?= e($amount((float) $item['calories'])) ?> kcal · <?= e($money((float) $item['price_paid'])) ?></span>
+                            <span class="card__text"><?= e($portionLabel($count)) ?> <?= $count === 1.0 ? 'portion' : 'portions' ?> · <?= e($amount((float) $item['calories'])) ?> kcal</span>
                         </li>
                     <?php endforeach; ?>
                 </ul>
@@ -178,6 +169,6 @@ $macros = [
 <section class="card" id="planner">
     <p class="eyebrow">Planner</p>
     <h2 class="card__title">A plate for what’s left</h2>
-    <p class="card__text">See a best match, a cheaper plate, and the highest protein, then log one of them.</p>
+    <p class="card__text">See a best match and the highest protein, then log one of them.</p>
     <a class="btn btn--primary" href="<?= e(url('/planner')) ?>">Open the planner</a>
 </section>

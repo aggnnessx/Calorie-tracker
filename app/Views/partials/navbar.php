@@ -25,7 +25,6 @@ if ($signedIn) {
     }
     if (\App\Services\AuthService::isAdmin()) {
         $links['admin'] = ['label' => 'Foods', 'href' => url('/admin/foods')];
-        $links['day-menu'] = ['label' => 'Day menu', 'href' => url('/admin/menu')];
     }
 }
 ?>

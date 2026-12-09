@@ -3,18 +3,11 @@
 declare(strict_types=1);
 
 $food = $food ?? [];
-$menuDate = (string) ($menuDate ?? date('Y-m-d'));
-$dayPrice = $dayPrice ?? null;
 $warning = $warning ?? [];
 $image = (string) ($food['image_path'] ?? '');
 if ($image === '') {
     $image = \App\Repositories\FoodRepository::DEFAULT_IMAGE;
 }
-$money = static function (mixed $price): string {
-    $formatted = number_format((float) $price, 2, '.', '');
-
-    return rtrim(rtrim($formatted, '0'), '.') . ' som';
-};
 ?>
 <section class="hero">
     <div class="hero__copy">
@@ -28,7 +21,7 @@ $money = static function (mixed $price): string {
             <?php endif; ?>
         </p>
         <div class="hero__actions">
-            <a class="btn btn--ghost" href="<?= e(url('/?date=' . $menuDate)) ?>">Back to the menu</a>
+            <a class="btn btn--ghost" href="<?= e(url('/')) ?>">Back to the menu</a>
         </div>
     </div>
     <img class="food-default" src="<?= e(url('/' . ltrim($image, '/'))) ?>" alt="" width="160" height="160">
@@ -36,11 +29,6 @@ $money = static function (mixed $price): string {
 
 <section class="macros">
     <article class="macro macro--feature">
-        <span class="macro__label"><?= $dayPrice === null ? 'Catalog price' : 'Day price' ?></span>
-        <span class="macro__value"><?= e($money($dayPrice ?? $food['base_price'] ?? 0)) ?></span>
-        <p class="macro__meta"><?= $dayPrice === null ? 'Not on the published menu for this date.' : 'On the published menu for ' . e($menuDate) . '.' ?></p>
-    </article>
-    <article class="macro">
         <span class="macro__label">Energy</span>
         <span class="macro__value"><?= e((string) ($food['calories'] ?? '')) ?></span>
         <p class="macro__meta">kcal in one portion</p>
