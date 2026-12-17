@@ -2,7 +2,7 @@
 
 This folder is the hosted copy of UCA Calorie Tracker. The course project in the repository root stays plain PHP and MySQL.
 
-The demo uses the same 27 dishes, meal slots, Mifflin–St Jeor targets, and two planner plates. Each signed-in viewer gets their own diary, plan, and weight log. There is no campus password.
+The site uses the same 27 dishes, meal slots, Mifflin–St Jeor targets, and two planner plates. Anyone can open the menu. A student registers, saves a plan, and keeps a diary. The first account is cafeteria staff and can edit foods. Later accounts are students.
 
 Locally, with no database URL, it uses a file in `.pglite/`. On Grok Build it uses the Postgres database declared in `cursor-app.json`.
 
