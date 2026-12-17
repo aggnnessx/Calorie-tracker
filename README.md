@@ -16,7 +16,7 @@ mysql -u root < database/seed.sql
 
 These commands create `uca_nutrition`. If that database is already on the machine, drop it before you run them again.
 
-If the database already has the older tables and you want to keep the rows, run `database/migrate_free_menu.sql` once instead of dropping it. That file removes the price columns and the daily menu tables. A database that already has the free catalog also needs `database/migrate_meal_photos.sql` once, which adds meal slots and picture paths.
+If the database already has the older tables and you want to keep the rows, run `database/migrate_free_menu.sql` once instead of dropping it. That file removes the price columns and the daily menu tables. A database that already has the free catalog also needs `database/migrate_meal_photos.sql` once, which adds meal slots and picture paths. If those paths still end in `.svg`, run `database/migrate_food_photos.sql` once. It only switches the 27 seeded pictures to JPEG files.
 
 `config/database.php` uses host `127.0.0.1`, database `uca_nutrition`, user `root`, and an empty password. Change that file if your MySQL user is different.
 
