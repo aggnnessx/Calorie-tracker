@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { addDiaryItem, AppError, deleteDiaryItem, getProfile, logPlate, saveBody, saveWeight, updateServings } from "@/lib/data";
+import { loginAccount, logoutAccount, markOnboarded, registerAccount } from "@/lib/auth";
+import { addDiaryItem, AppError, createFood, deleteDiaryItem, getProfile, logPlate, saveBody, saveWeight, updateFood, updateServings } from "@/lib/data";
 import { isMeal, servingsValue, todayIso } from "@/lib/format";
 import { isActivity, isGender, isGoal, parseIsoDate } from "@/lib/nutrition";
 import { ownerOf, requireIdentity } from "@/lib/session";
@@ -35,14 +36,46 @@ function bodyFromForm(formData: FormData, today: string) {
 
 export async function saveOnboarding(formData: FormData) {
   const identity = await requireIdentity();
+  if (identity.role === "admin") redirect("/admin/foods");
   const today = todayIso();
   try {
     const body = bodyFromForm(formData, today);
     await saveBody(ownerOf(identity), body, today, true);
+    await markOnboarded(identity.id);
   } catch (error) {
     fail("/onboarding", error instanceof AppError ? error.message : "That plan could not be saved.");
   }
   redirect("/dashboard");
+}
+
+export async function register(formData: FormData) {
+  const result = await registerAccount({
+    fullName: String(formData.get("full_name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
+    confirm: String(formData.get("password_confirm") ?? ""),
+  });
+  if (result.errors.email || result.errors.full_name || result.errors.password || result.errors.password_confirm) {
+    const message = result.errors.email || result.errors.full_name || result.errors.password || result.errors.password_confirm || "Check the form.";
+    fail("/register", message);
+  }
+  redirect(result.account?.role === "admin" ? "/admin/foods" : "/onboarding");
+}
+
+export async function login(formData: FormData) {
+  const result = await loginAccount({
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
+  });
+  if (Object.keys(result.errors).length > 0) {
+    fail("/login", result.errors.email || result.errors.password || "Those details do not match our records.");
+  }
+  redirect(result.account?.role === "admin" ? "/admin/foods" : result.account?.onboardingDone ? "/dashboard" : "/onboarding");
+}
+
+export async function logout() {
+  await logoutAccount();
+  redirect("/");
 }
 
 export async function saveProfile(formData: FormData) {
@@ -117,6 +150,52 @@ export async function logPlannerPlate(formData: FormData) {
     fail(`/planner?meal=${encodeURIComponent(meal)}`, error instanceof AppError ? error.message : "That plate could not be logged.");
   }
   redirect(`/diary?date=${encodeURIComponent(today)}`);
+}
+
+function foodFromForm(formData: FormData) {
+  const name = String(formData.get("name") ?? "").trim();
+  const portionLabel = String(formData.get("portion_label") ?? "").trim();
+  const categoryId = Number(formData.get("category_id"));
+  const portionGrams = Number(formData.get("portion_grams"));
+  const calories = Number(formData.get("calories"));
+  const proteinG = Number(formData.get("protein_g"));
+  const carbsG = Number(formData.get("carbs_g"));
+  const fatG = Number(formData.get("fat_g"));
+  if (name === "" || name.length > 120) throw new AppError("Enter a dish name.");
+  if (!Number.isInteger(categoryId) || categoryId < 1) throw new AppError("Choose a category.");
+  if (portionLabel === "" || portionLabel.length > 60) throw new AppError("Enter a portion.");
+  if (!Number.isFinite(portionGrams) || portionGrams < 1 || portionGrams > 2000) throw new AppError("Grams are out of range.");
+  for (const [label, value, max] of [["Calories", calories, 5000], ["Protein", proteinG, 500], ["Carbs", carbsG, 500], ["Fat", fatG, 500]] as const) {
+    if (!Number.isFinite(value) || value < 0 || value > max) throw new AppError(`${label} is out of range.`);
+  }
+  return {
+    name,
+    description: String(formData.get("description") ?? "").slice(0, 2000),
+    categoryId,
+    portionLabel,
+    portionGrams,
+    calories,
+    proteinG,
+    carbsG,
+    fatG,
+    isActive: formData.get("is_active") === "1",
+    allergenIds: formData.getAll("allergen").map(Number).filter((id) => Number.isInteger(id) && id > 0),
+  };
+}
+
+export async function saveFood(formData: FormData) {
+  const account = await requireIdentity();
+  if (account.role !== "admin") redirect("/");
+  const id = Number(formData.get("id"));
+  try {
+    const input = foodFromForm(formData);
+    if (Number.isInteger(id) && id > 0) await updateFood(id, input);
+    else await createFood(input);
+  } catch (error) {
+    const back = Number.isInteger(id) && id > 0 ? `/admin/foods/${id}` : "/admin/foods/new";
+    fail(back, error instanceof AppError ? error.message : "That dish could not be saved.");
+  }
+  redirect("/admin/foods");
 }
 
 export async function recordWeight(formData: FormData) {

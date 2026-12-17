@@ -17,7 +17,7 @@ export default async function FoodPage({
   const foodId = Number(id);
   if (!Number.isInteger(foodId)) notFound();
   const food = await getFood(foodId);
-  if (!food) notFound();
+  if (!food || !food.is_active) notFound();
   const query = await searchParams;
   const error = typeof query.error === "string" ? query.error : "";
   const meals = await mealsFor(food.id);
@@ -61,7 +61,7 @@ export default async function FoodPage({
               <button className="btn" type="submit">Add to diary</button>
             </form>
           ) : (
-            <Link className="btn" href={identity ? "/onboarding" : "/sign-in"}>Finish your plan to log this</Link>
+            <Link className="btn" href={identity?.role === "student" ? "/onboarding" : "/login"}>Finish your plan to log this</Link>
           )}
         </div>
       </div>

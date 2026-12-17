@@ -41,7 +41,7 @@ img { max-width: 100%; display: block; }
 .nav { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .nav a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
 .nav a[aria-current="page"] { color: var(--orange-dark); }
-.who { margin-left: auto; color: var(--muted); font-size: 0.9rem; }
+.who { margin-left: auto; color: var(--muted); font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
 main { padding: 32px 0 64px; }
 
 .hero { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 24px; align-items: end; margin-bottom: 28px; }
@@ -114,7 +114,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line
 
 @media (max-width: 800px) {
   .hero, .grid-2, .plates, .food-card--wide, .form-grid { grid-template-columns: 1fr; }
-  .who { display: none; }
+  .who { margin-left: 0; width: 100%; justify-content: space-between; }
   .line { grid-template-columns: 72px 1fr; }
   .line form { grid-column: 1 / -1; }
 }
