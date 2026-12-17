@@ -12,6 +12,7 @@ export default async function OnboardingPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const identity = await requireIdentity();
+  if (identity.role === "admin") redirect("/admin/foods");
   if (await getProfile(ownerOf(identity))) redirect("/dashboard");
   const query = await searchParams;
   return (

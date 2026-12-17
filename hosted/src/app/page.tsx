@@ -28,7 +28,7 @@ export default async function MenuPage({
           <p className="eyebrow">Cafeteria</p>
           <h1>{meal ? MEAL_LABEL[meal] : "All dishes"}</h1>
           <p className="lead">Every active dish in the campus cafeteria. Breakfast stays breakfast.</p>
-          {identity && !profile ? <p><a className="btn" href="/onboarding">Start your plan</a></p> : null}
+          {identity?.role === "student" && !profile ? <p><a className="btn" href="/onboarding">Start your plan</a></p> : null}
         </div>
       </section>
       <form className="filters" method="get">
