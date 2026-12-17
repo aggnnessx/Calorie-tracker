@@ -2,6 +2,7 @@ import { access } from "node:fs/promises";
 import path from "node:path";
 import { sql } from "./db";
 import { isMeal, type Meal } from "./format";
+import { MEAL_SLOTS } from "./meals";
 import {
   ageFromBirthDate,
   isActivity,
@@ -29,6 +30,7 @@ export type Food = {
   carbs_g: number;
   fat_g: number;
   image_path: string;
+  is_active: boolean;
   category_id: number;
   category_name: string;
   sort_order: number;
@@ -112,6 +114,7 @@ type FoodRow = {
   carbs_g: number;
   fat_g: number;
   image_path: string;
+  is_active: boolean;
   category_id: number;
   category_name: string;
   sort_order: number;
@@ -131,6 +134,7 @@ function mapFood(row: FoodRow): Food {
     carbs_g: num(row.carbs_g),
     fat_g: num(row.fat_g),
     image_path: row.image_path,
+    is_active: Boolean(row.is_active),
     category_id: num(row.category_id),
     category_name: row.category_name,
     sort_order: num(row.sort_order),
@@ -141,7 +145,7 @@ function mapFood(row: FoodRow): Food {
 
 const FOOD_SELECT = `
   select f.id, f.name, f.description, f.portion_label, f.portion_grams,
-         f.calories, f.protein_g, f.carbs_g, f.fat_g, f.image_path,
+         f.calories, f.protein_g, f.carbs_g, f.fat_g, f.image_path, f.is_active,
          c.id as category_id, c.name as category_name, c.sort_order,
          coalesce(array_agg(distinct a.id) filter (where a.id is not null), '{}') as allergen_ids,
          coalesce(array_agg(distinct a.name) filter (where a.name is not null), '{}') as allergen_names
@@ -494,4 +498,101 @@ export async function caloriesByDay(owner: string, start: string, end: string): 
   const map = new Map<string, number>();
   for (const row of rows) map.set(dateText(row.log_date), num(row.calories));
   return map;
+}
+
+export type AdminFood = Food;
+
+export async function searchFoods(query: string): Promise<AdminFood[]> {
+  const needle = query.trim().replace(/[\\%_]/g, (char) => `\\${char}`);
+  const rows = await sql<FoodRow & { is_active: boolean }>(
+    `${FOOD_SELECT}
+     where ($1::text = '' or f.name ilike $2 escape '\\' or f.description ilike $2 escape '\\')
+     group by f.id, c.id
+     order by c.sort_order, f.name`,
+    [query.trim(), `%${needle}%`],
+  );
+  return rows.map((row) => mapFood(row));
+}
+
+export type FoodInput = {
+  name: string;
+  description: string;
+  categoryId: number;
+  portionLabel: string;
+  portionGrams: number;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  isActive: boolean;
+  allergenIds: number[];
+};
+
+async function replaceFoodLinks(foodId: number, categoryId: number, allergenIds: number[]): Promise<void> {
+  await sql("delete from food_allergens where food_item_id = $1", [foodId]);
+  for (const allergenId of allergenIds) {
+    await sql(
+      `insert into food_allergens (food_item_id, allergen_id)
+       select $1, id from allergens where id = $2
+       on conflict do nothing`,
+      [foodId, allergenId],
+    );
+  }
+  const categories = await sql<{ name: string }>("select name from food_categories where id = $1", [categoryId]);
+  const slots = MEAL_SLOTS[categories[0]?.name ?? ""] ?? [];
+  await sql("delete from food_meal_slots where food_item_id = $1", [foodId]);
+  for (const meal of slots) {
+    await sql("insert into food_meal_slots (food_item_id, meal_type) values ($1, $2)", [foodId, meal]);
+  }
+}
+
+export async function createFood(input: FoodInput): Promise<number> {
+  const rows = await sql<{ id: number }>(
+    `insert into food_items (
+       category_id, name, description, portion_label, portion_grams,
+       calories, protein_g, carbs_g, fat_g, image_path, is_active
+     ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+     returning id`,
+    [
+      input.categoryId,
+      input.name,
+      input.description,
+      input.portionLabel,
+      input.portionGrams,
+      input.calories,
+      input.proteinG,
+      input.carbsG,
+      input.fatG,
+      "assets/img/food-default.svg",
+      input.isActive,
+    ],
+  );
+  const id = num(rows[0].id);
+  await replaceFoodLinks(id, input.categoryId, input.allergenIds);
+  return id;
+}
+
+export async function updateFood(id: number, input: FoodInput): Promise<void> {
+  const existing = await sql<{ id: number }>("select id from food_items where id = $1", [id]);
+  if (!existing[0]) throw new AppError("That dish is not in the cafeteria catalog.");
+  await sql(
+    `update food_items
+     set category_id = $2, name = $3, description = $4, portion_label = $5, portion_grams = $6,
+         calories = $7, protein_g = $8, carbs_g = $9, fat_g = $10, is_active = $11
+     where id = $1`,
+    [
+      id,
+      input.categoryId,
+      input.name,
+      input.description,
+      input.portionLabel,
+      input.portionGrams,
+      input.calories,
+      input.proteinG,
+      input.carbsG,
+      input.fatG,
+      input.isActive,
+    ],
+  );
+  await replaceFoodLinks(id, input.categoryId, input.allergenIds);
 }

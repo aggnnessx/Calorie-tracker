@@ -1,19 +1,18 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getIdentity, type VerifiedIdentity } from "../../cursor/identity";
+import { currentAccount, type Account } from "./auth";
 
-export function ownerOf(identity: VerifiedIdentity): string {
-  return `${identity.stage}:${identity.sub}`;
+export type { Account };
+
+export function ownerOf(account: Account): string {
+  return `user:${account.id}`;
 }
 
-export async function currentIdentity(): Promise<VerifiedIdentity | null> {
-  const identity = await getIdentity(await headers());
-  if (!identity.verified) return null;
-  return identity;
+export async function currentIdentity(): Promise<Account | null> {
+  return currentAccount();
 }
 
-export async function requireIdentity(): Promise<VerifiedIdentity> {
-  const identity = await currentIdentity();
-  if (!identity) redirect("/sign-in");
-  return identity;
+export async function requireIdentity(): Promise<Account> {
+  const account = await currentAccount();
+  if (!account) redirect("/login");
+  return account;
 }
