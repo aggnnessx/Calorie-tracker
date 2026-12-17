@@ -133,8 +133,8 @@ $html = View::make('partials/menu-cards.php', [
 ]);
 assert_true(str_contains($html, '540 kcal') && str_contains($html, 'Contains') === false, 'cards show calories');
 assert_true(!str_contains($html, 'som'), 'cards do not show a price');
-assert_true(str_contains($html, 'assets/img/foods/plov.svg'), 'the plov card shows its own picture');
+assert_true(str_contains($html, 'assets/img/foods/plov.jpg'), 'the plov card shows its own picture');
 $foodPage = View::make('food.php', ['food' => $indexed['Plov'], 'warning' => []], null);
-assert_true(str_contains($foodPage, 'assets/img/foods/plov.svg'), 'the plov page shows its own picture');
+assert_true(str_contains($foodPage, 'assets/img/foods/plov.jpg'), 'the plov page shows its own picture');
 
 echo "All menu checks passed\n";
