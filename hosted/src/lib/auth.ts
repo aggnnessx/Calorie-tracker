@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { sql } from "./db";
-import { hashPassword, normalizeEmail, validateLogin, validateRegister, verifyPassword, type FieldErrors } from "./passwords";
+import { configuredStaffEmail, hashPassword, normalizeEmail, roleForEmail, validateLogin, validateRegister, verifyPassword, type FieldErrors } from "./passwords";
 
 const COOKIE = "uca_session";
 const SESSION_DAYS = 14;
@@ -50,9 +50,20 @@ async function writeSession(userId: number): Promise<void> {
   });
 }
 
+async function syncStaffRoles(): Promise<void> {
+  const staff = configuredStaffEmail();
+  await sql(
+    `update users
+     set role = case when $1 <> '' and email = $1 then 'admin' else 'student' end
+     where role = 'admin' or ($1 <> '' and email = $1)`,
+    [staff],
+  );
+}
+
 export async function currentAccount(): Promise<Account | null> {
   const token = (await cookies()).get(COOKIE)?.value ?? "";
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
+  await syncStaffRoles();
   const rows = await sql<UserRow>(
     `select u.id, u.email, u.password_hash, u.full_name, u.role, u.is_active, u.onboarding_done
      from sessions s
@@ -72,16 +83,12 @@ export async function registerAccount(input: { fullName: string; email: string; 
   const hash = await hashPassword(input.password);
   const created = await sql<{ id: number }>(
     `insert into users (email, password_hash, full_name, role)
-     values ($1, $2, $3, 'student')
+     values ($1, $2, $3, $4)
      returning id`,
-    [email, hash, input.fullName.trim()],
+    [email, hash, input.fullName.trim(), roleForEmail(email, configuredStaffEmail())],
   );
   const id = Number(created[0].id);
-  await sql(
-    `update users set role = 'admin'
-     where id = $1 and not exists (select 1 from users other where other.role = 'admin' and other.id <> $1)`,
-    [id],
-  );
+  await syncStaffRoles();
   await writeSession(id);
   const account = await currentAccount();
   return { account: account ?? undefined, errors: {} };
@@ -100,8 +107,9 @@ export async function loginAccount(input: { email: string; password: string }): 
   if (!user || !user.is_active || !matches) {
     return { errors: { email: "Those details do not match our records." } };
   }
+  await syncStaffRoles();
   await writeSession(user.id);
-  return { account: mapAccount(user), errors: {} };
+  return { account: { ...mapAccount(user), role: roleForEmail(user.email, configuredStaffEmail()) }, errors: {} };
 }
 
 export async function logoutAccount(): Promise<void> {
