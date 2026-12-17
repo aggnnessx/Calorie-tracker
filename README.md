@@ -51,3 +51,7 @@ Nargiza is allergic to milk. Her maintenance target is 2147 kcal at 62 kg.
 - [Security checklist](docs/security-review.md)
 - [Version 1.0](docs/release.md)
 - [Demo script](docs/demo.md)
+
+## Hosted demo
+
+`hosted/` is a Node copy for Grok Build. It keeps the cafeteria catalog, diary, planner, and the same calorie formula, with Postgres and Grok Build sign-in. The PHP app in this repository is still the course project for Laragon or XAMPP.
