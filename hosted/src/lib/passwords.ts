@@ -9,6 +9,16 @@ export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
 }
 
+export function roleForEmail(email: string, staffEmail: string): "admin" | "student" {
+  const staff = normalizeEmail(staffEmail);
+  if (staff === "") return "student";
+  return normalizeEmail(email) === staff ? "admin" : "student";
+}
+
+export function configuredStaffEmail(): string {
+  return normalizeEmail(process.env.CAFETERIA_ADMIN_EMAIL ?? "");
+}
+
 export function validateRegister(input: { fullName: string; email: string; password: string; confirm: string }): FieldErrors {
   const errors: FieldErrors = {};
   const fullName = input.fullName.trim();

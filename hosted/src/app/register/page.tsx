@@ -17,7 +17,7 @@ export default async function RegisterPage({
       <div>
         <p className="eyebrow">Account</p>
         <h1>Register</h1>
-        <p className="lead">The first account runs the cafeteria catalog. Later accounts are students.</p>
+        <p className="lead">Create a student account. The cafeteria catalog is edited only from the staff email.</p>
         <Notice error={one(query.error)} />
         <form action={register} className="card form-grid">
           <label className="wide">
